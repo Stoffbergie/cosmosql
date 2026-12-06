@@ -172,7 +172,7 @@ function Line({ number, children }: LineProps) {
   return (
     <div className="relative flex whitespace-pre">
       <span
-        className="w-12 shrink-0 select-none pr-5 text-right text-ink-3/60"
+        className="w-12 shrink-0 select-none pr-5 text-right text-ink-3"
         aria-hidden="true"
       >
         {number}
@@ -219,8 +219,8 @@ function Diagnostic({ open }: { open: boolean }) {
             aria-hidden="true"
           />
           <p>
-            Property <span className="text-signal">'email'</span> is missing in
-            type '{"{ id: string; }"}' but required in type '
+            Property <span className="text-signal-ink">'email'</span> is missing
+            in type '{"{ id: string; }"}' but required in type '
             {"{ email: string; }"}'.{" "}
             <span className="text-ink-3">ts(2322)</span>
           </p>
@@ -238,7 +238,7 @@ type DemoActionProps = {
 
 function DemoAction({ phase, onFix, onBreak }: DemoActionProps) {
   const buttonClass =
-    "h-7 px-2.5 text-ink-2 transition-colors hover:text-signal disabled:opacity-0";
+    "h-7 px-2.5 text-ink-2 transition-colors hover:text-signal-ink disabled:opacity-0";
 
   if (phase === "fixed") {
     return (
@@ -288,7 +288,7 @@ function StatusBar({ phase }: { phase: Phase }) {
   return (
     <div className="flex h-9 items-center justify-between border-t border-rule px-4 font-mono text-[11.5px]">
       <span
-        className={`flex items-center gap-2 transition-colors ${isFixed || isChecking ? "text-ink-2" : "text-signal"}`}
+        className={`flex items-center gap-2 transition-colors ${isFixed || isChecking ? "text-ink-2" : "text-signal-ink"}`}
         aria-live="polite"
       >
         <span aria-hidden="true">{icon}</span>

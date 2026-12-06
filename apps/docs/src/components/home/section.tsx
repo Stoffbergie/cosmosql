@@ -26,7 +26,7 @@ export function Section({
       <div className="grid lg:grid-cols-[200px_minmax(0,1fr)]">
         <div className="px-5 pt-12 lg:border-r lg:border-rule lg:px-6 lg:pt-20">
           <p className="font-display text-[11px] uppercase tracking-[0.16em] text-ink-3 lg:sticky lg:top-24">
-            <span className="text-signal">§{index}</span>
+            <span className="text-signal-ink">§{index}</span>
             <span className="mx-2 text-rule-strong">/</span>
             {label}
           </p>

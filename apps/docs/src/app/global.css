@@ -14,10 +14,11 @@
   --color-paper-raised: #f8f7f2;
   --color-ink: #151513;
   --color-ink-2: #4d4b45;
-  --color-ink-3: #8c897f;
+  --color-ink-3: #6d6b63;
   --color-rule: rgb(21 21 19 / 0.11);
   --color-rule-strong: rgb(21 21 19 / 0.26);
   --color-signal: #e0441a;
+  --color-signal-ink: #c33b17;
   --color-signal-wash: rgb(224 68 26 / 0.08);
 }
 
@@ -26,10 +27,11 @@
   --color-paper-raised: #151514;
   --color-ink: #ecebe4;
   --color-ink-2: #a9a79e;
-  --color-ink-3: #6e6c65;
+  --color-ink-3: #838178;
   --color-rule: rgb(236 235 228 / 0.09);
   --color-rule-strong: rgb(236 235 228 / 0.22);
   --color-signal: #ff5a2c;
+  --color-signal-ink: #ff5a2c;
   --color-signal-wash: rgb(255 90 44 / 0.1);
 }
 
@@ -55,7 +57,7 @@
 
   --code-foreground: var(--color-ink);
   --code-background: transparent;
-  --code-token-keyword: #77746b;
+  --code-token-keyword: #66635b;
   --code-token-constant: #5a5750;
   --code-token-parameter: var(--color-ink-2);
   --code-token-function: var(--color-ink);
@@ -129,7 +131,6 @@ figure.shiki {
   padding-right: 1.25rem;
   text-align: right;
   color: var(--color-ink-3);
-  opacity: 0.55;
   user-select: none;
 }
 

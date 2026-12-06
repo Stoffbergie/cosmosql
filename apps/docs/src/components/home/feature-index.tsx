@@ -65,7 +65,7 @@ export function FeatureIndex() {
               {feature.snippet}
             </code>
             <span
-              className="col-start-3 row-start-1 text-ink-3 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-signal md:col-start-auto md:row-start-auto"
+              className="col-start-3 row-start-1 text-ink-3 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-signal-ink md:col-start-auto md:row-start-auto"
               aria-hidden="true"
             >
               →

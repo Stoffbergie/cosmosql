@@ -85,7 +85,7 @@ export function CostLedger() {
                 </div>
               </div>
               <span
-                className={`w-12 text-right font-mono text-[13px] tabular-nums ${row.isExpensive ? "text-signal" : "text-ink"}`}
+                className={`w-12 text-right font-mono text-[13px] tabular-nums ${row.isExpensive ? "text-signal-ink" : "text-ink"}`}
               >
                 {row.requestUnits.label}
               </span>
