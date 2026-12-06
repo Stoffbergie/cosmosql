@@ -128,7 +128,7 @@ describe("query builder invariants", () => {
 
 	test("any field name is quoted so it reads back as itself and nothing else", async () => {
 		await fc.assert(
-			fc.asyncProperty(fc.string(), fc.string(), async (fieldName, value) => {
+			fc.asyncProperty(fc.string({ unit: "grapheme" }), fc.string(), async (fieldName, value) => {
 				const requests = installFakeCosmos(() => ({ body: { Documents: [0] } }));
 				const db = await connect();
 				const untypedItems = db.items as any;
