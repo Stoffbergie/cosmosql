@@ -99,8 +99,7 @@ function ThemeSwitch() {
     >
       <svg
         viewBox="0 0 16 16"
-        className="size-4 transition-transform duration-500"
-        style={{ transform: isDark ? "rotate(180deg)" : "rotate(0deg)" }}
+        className="size-4 transition-transform duration-500 [.dark_&]:rotate-180"
         aria-hidden="true"
       >
         <circle
