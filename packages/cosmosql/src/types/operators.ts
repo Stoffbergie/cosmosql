@@ -14,6 +14,14 @@ export type NumberOperators = {
 	lte?: number;
 };
 
+export type DateOperators = {
+	equals?: Date;
+	gt?: Date;
+	gte?: Date;
+	lt?: Date;
+	lte?: Date;
+};
+
 export type BooleanOperators = {
 	equals?: boolean;
 };
@@ -32,11 +40,13 @@ export type WhereInput<T> = {
 			? number | NumberOperators
 			: T[K] extends boolean
 				? boolean | BooleanOperators
-				: T[K] extends Array<infer U>
-					? ArrayOperators<U>
-					: T[K] extends object
-						? WhereInput<T[K]>
-						: T[K];
+				: T[K] extends Date
+					? Date | DateOperators
+					: T[K] extends Array<infer U>
+						? ArrayOperators<U>
+						: T[K] extends object
+							? WhereInput<T[K]>
+							: T[K];
 };
 
 // Select clause type

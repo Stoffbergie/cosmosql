@@ -237,6 +237,22 @@ function testComplexSchemaAllMethods() {
 		partitionKey: "test",
 	});
 
+	const findManyDateRange: Promise<ComplexType[]> = containerClient.findMany({
+		partitionKey: "test",
+		where: { createdAt: { gte: new Date("2024-01-01"), lt: new Date("2025-01-01") } },
+	});
+
+	const findManyDateEquals: Promise<ComplexType[]> = containerClient.findMany({
+		partitionKey: "test",
+		where: { createdAt: new Date("2024-01-01") },
+	});
+
+	containerClient.findMany({
+		partitionKey: "test",
+		// @ts-expect-error date fields compare against dates
+		where: { createdAt: { gte: "2024-01-01" } },
+	});
+
 	// findMany with select
 	const findManySelectResult = containerClient.findMany({
 		partitionKey: "test",
@@ -366,6 +382,8 @@ function testComplexSchemaAllMethods() {
 	void findUniqueResult;
 	void findUniqueSelectResult;
 	void findManyResult;
+	void findManyDateRange;
+	void findManyDateEquals;
 	void findManySelectResult;
 	void findManyCrossPartitionResult;
 	void createResult;
