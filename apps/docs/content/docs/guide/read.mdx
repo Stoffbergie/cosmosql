@@ -256,10 +256,10 @@ await db.posts.findMany({
 // Multiple field ordering
 await db.posts.findMany({
   partitionKey: 'user_123',
-  orderBy: [
-    { createdAt: 'desc' },
-    { title: 'asc' }
-  ]
+  orderBy: {
+    createdAt: 'desc', // Sorted by createdAt first
+    title: 'asc'       // Then by title
+  }
 });
 ```
 
@@ -375,7 +375,7 @@ const user = await db.users.findUnique({
 });
 
 // ⚠️ Slower: Query even with unique result (~5 RU)
-const user = await db.users.findMany({
+const users = await db.users.findMany({
   partitionKey: 'john@example.com',
   where: { id: 'user_123' },
   take: 1

@@ -49,20 +49,20 @@ const users = await findWhere({ isActive: true });
 ### How CosmosQL Prevents This
 
 ```typescript
-// ❌ TypeScript won't compile this
+// ❌ Throws before sending the query
 const users = await db.users.findMany({
   where: { isActive: true }
-  // Error: Missing required property 'partitionKey'
+  // Error: Either partitionKey or enableCrossPartitionQuery must be provided
 });
 
 // ✅ Forces you to be explicit
-const users = await db.users.findMany({
+const partitionUsers = await db.users.findMany({
   partitionKey: 'user@example.com', // Scans one partition
   where: { isActive: true }
 });
 
 // ✅ Or opt-in to cross-partition (expensive) queries
-const users = await db.users.findMany({
+const allActiveUsers = await db.users.findMany({
   enableCrossPartitionQuery: true, // "I know this is expensive"
   where: { isActive: true }
 });
@@ -81,7 +81,7 @@ Good partition keys have three properties:
 const users = container('users', schema).partitionKey('email');
 
 // ❌ Bad: boolean status
-const users = container('users', schema).partitionKey('isActive');
+const usersByStatus = container('users', schema).partitionKey('isActive');
 // Only 2 values → only 2 partitions → poor distribution
 ```
 

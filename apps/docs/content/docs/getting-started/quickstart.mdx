@@ -218,7 +218,7 @@ async function main() {
   // Query posts for a user
   const userPosts = await db.posts.findMany({
     partitionKey: 'user_456',
-    where: { publishedAt: { ne: null } }
+    where: { publishedAt: { lte: new Date() } }
   });
   console.log(`Found ${userPosts.length} published posts`);
 }
@@ -240,7 +240,7 @@ const users = container('users', {
   .throughput(400) // Optional: Set RU/s (auto-scale also available)
   .indexing({       // Optional: Configure indexing policy
     automatic: true,
-    excludePaths: ['/largeField/?'] // Exclude large fields from indexing
+    excludedPaths: [{ path: '/largeField/?' }] // Exclude large fields from indexing
   });
 
 const db = await createClient({
