@@ -217,6 +217,11 @@ function testComplexSchemaAllMethods() {
 		where: { id: "test", conversationId: "test" },
 	});
 
+	containerClient.findUnique({
+		// @ts-expect-error a unique lookup needs the document id as well as the partition key
+		where: { conversationId: "test" },
+	});
+
 	// findUnique with select
 	const findUniqueSelectResult = containerClient.findUnique({
 		where: { id: "test", conversationId: "test" },

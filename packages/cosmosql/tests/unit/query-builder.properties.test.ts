@@ -98,6 +98,7 @@ describe("query builder invariants", () => {
 				await db.items.findMany({ partitionKey: "t", where: filter });
 				await db.items.count({ partitionKey: "t", where: filter });
 
+				expect(requests).toHaveLength(2);
 				for (const request of requests) {
 					expectBoundParameters(request, filter);
 				}

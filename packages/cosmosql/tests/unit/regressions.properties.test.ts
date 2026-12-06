@@ -111,11 +111,22 @@ describe("properties of previously fixed bugs", () => {
 					maxLength: 6,
 				}),
 				async (pages) => {
+					let requestCount = 0;
 					const requests = installFakeCosmos((request) => {
-						const token = request.headers["x-ms-continuation"];
-						let pageIndex = 0;
-						if (token !== undefined) {
-							pageIndex = Number(token.replace("page-", ""));
+						const pageIndex = requestCount;
+						requestCount += 1;
+						let expectedToken: string | undefined;
+						if (pageIndex > 0) {
+							expectedToken = `page-${pageIndex}`;
+						}
+						if (
+							pageIndex >= pages.length ||
+							request.headers["x-ms-continuation"] !== expectedToken
+						) {
+							return {
+								status: 400,
+								body: { code: "BadRequest", message: "unexpected page request" },
+							};
 						}
 						const headers: Record<string, string> = {};
 						if (pageIndex < pages.length - 1) {
@@ -146,6 +157,7 @@ describe("properties of previously fixed bugs", () => {
 				await db.orders.findMany({ partitionKey: partitionKey as string });
 				await db.orders.count({ partitionKey: partitionKey as string });
 
+				expect(requests).toHaveLength(2);
 				for (const request of requests) {
 					expect(JSON.parse(request.headers["x-ms-documentdb-partitionkey"])).toEqual([
 						partitionKey,
@@ -191,7 +203,15 @@ describe("properties of previously fixed bugs", () => {
 	});
 
 	test("a failed request keeps the gateway's status, code and message", async () => {
+		const gatewayMessage = fc.oneof(
+			fc.string({ minLength: 1 }),
+			fc.constantFrom(
+				"The provided cross partition query can not be directly served by the gateway.",
+				"Cross partition query with TOP/ORDER BY or aggregate functions is not supported.",
+			),
+		);
 		const errorBody = fc.oneof(
+			fc.record({ code: fc.constantFrom("BadRequest"), message: gatewayMessage }),
 			fc.record({ code: fc.string({ minLength: 1 }), message: fc.string({ minLength: 1 }) }),
 			fc.record({
 				errors: fc.tuple(
@@ -233,7 +253,7 @@ describe("properties of previously fixed bugs", () => {
 				fc.option(fc.nat({ max: 10 }), { nil: undefined }),
 				fc.option(fc.nat({ max: 10 }), { nil: undefined }),
 				async (rows, direction, skip, take) => {
-					installFakeCosmos(() => ({ body: { Documents: rows } }));
+					const requests = installFakeCosmos(() => ({ body: { Documents: rows } }));
 					const db = await connect();
 
 					const groups = await db.orders.groupBy({
@@ -264,6 +284,8 @@ describe("properties of previously fixed bugs", () => {
 						end = start + take;
 					}
 
+					expect(requests).toHaveLength(1);
+					expect(requests[0].body.query).not.toMatch(/ORDER BY|OFFSET|LIMIT|TOP/);
 					expect(groups.map((group: any) => group.status)).toEqual(
 						expected.slice(start, end).map((row) => row.status),
 					);
