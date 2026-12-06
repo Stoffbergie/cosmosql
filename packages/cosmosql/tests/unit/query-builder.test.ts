@@ -353,14 +353,13 @@ describe("QueryBuilder", () => {
 			expect(query).not.toContain("LIMIT");
 		});
 
-		test("adds offset only (no limit)", () => {
+		test("adds the largest limit when skipping without a limit", () => {
 			const builder = new QueryBuilder();
 			builder.skip(20);
 
 			const { query } = builder.build();
 
-			expect(query).toContain("OFFSET 20");
-			expect(query).not.toContain("LIMIT");
+			expect(query).toContain("OFFSET 20 LIMIT 2147483647");
 			expect(query).not.toContain("TOP");
 		});
 
