@@ -17,7 +17,7 @@ const posts = await db.posts.findMany({
 });
 
 // ⚠️ EXPENSIVE: Cross-partition query (50-100+ RU)
-const posts = await db.posts.findMany({
+const allPublishedPosts = await db.posts.findMany({
   enableCrossPartitionQuery: true,
   where: { isPublished: true }
 });
@@ -45,7 +45,7 @@ const users = container('users', schema).partitionKey('email');
 const posts = container('posts', schema).partitionKey('userId');
 
 // ❌ Bad: Boolean field (only 2 values, uneven distribution)
-const users = container('users', schema).partitionKey('isActive');
+const usersByStatus = container('users', schema).partitionKey('isActive');
 
 // ❌ Bad: Status with few values
 const orders = container('orders', schema).partitionKey('status');
