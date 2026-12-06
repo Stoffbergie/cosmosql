@@ -130,7 +130,15 @@ The client manages connections and provides typed access. After `withContainers`
 ### 3. Type-Safe Create
 
 ```typescript
-const newUser = await db.users.create({ data: { ... } });
+const newUser = await db.users.create({
+  data: {
+    id: 'user_123',
+    email: 'john@example.com',
+    name: 'John Doe',
+    age: 30,
+    createdAt: new Date()
+  }
+});
 ```
 
 TypeScript enforces:

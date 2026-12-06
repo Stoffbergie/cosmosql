@@ -98,24 +98,31 @@ const maxPrice = await db.products.max('price', {
 ### `partitionKey` - Scope to partition
 
 ```typescript
-partitionKey: 'john@example.com'        // Single value
-partitionKey: ['tenant_1', 'org_a']      // Composite partition key (array)
+await db.users.count({ partitionKey: 'john@example.com' });   // Single value
+await db.users.count({ partitionKey: ['tenant_1', 'org_a'] }); // Composite partition key (array)
 ```
 
 ### `where` - Filter conditions
 
 ```typescript
-where: {
-  status: 'completed',
-  amount: { gte: 100 },
-  createdAt: { gte: new Date('2024-01-01') }
-}
+await db.orders.aggregate({
+  where: {
+    status: 'completed',
+    amount: { gte: 100 },
+    createdAt: { gte: new Date('2024-01-01') }
+  },
+  _count: true
+});
 ```
 
 ### `enableCrossPartitionQuery` - Allow cross-partition aggregations
 
 ```typescript
-enableCrossPartitionQuery: true // Required for groupBy across partitions
+await db.orders.groupBy({
+  by: 'status',
+  enableCrossPartitionQuery: true, // Required for groupBy across partitions
+  _count: true
+});
 ```
 
 ### Aggregation Fields

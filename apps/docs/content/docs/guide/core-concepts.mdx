@@ -128,7 +128,7 @@ CosmosDB uses **Request Units (RUs)** to measure and charge for operations.
 
 If you process 1 million queries per month:
 
-```typescript
+```text
 // Partition-scoped queries
 1M queries × 3 RU = 3M RU/month ≈ $72/month
 
@@ -225,8 +225,14 @@ See [Getting Started Guide](/docs/getting-started/quickstart) for detailed mode 
 **Multiple databases**: Create separate clients:
 
 ```typescript
-const prodDb = await createClient({...}).withContainers({users});
-const analyticsDb = await createClient({...}).withContainers({events});
+const prodDb = await createClient({
+  connectionString: process.env.PROD_COSMOS_CONNECTION_STRING!,
+  database: 'production'
+}).withContainers({ users });
+const analyticsDb = await createClient({
+  connectionString: process.env.ANALYTICS_COSMOS_CONNECTION_STRING!,
+  database: 'analytics'
+}).withContainers({ events });
 ```
 
 ## Summary

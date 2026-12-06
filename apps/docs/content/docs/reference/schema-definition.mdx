@@ -100,28 +100,23 @@ const posts = container('posts', {
 ## Indexing Policy Options
 
 ```typescript
-indexing: {
-  automatic: boolean;              // Enable automatic indexing
-  includedPaths?: Array<{          // Paths to index
-    path: string;                  // Path pattern (e.g., '/title/?')
-    indexes?: Array<{
-      kind: 'Range' | 'Hash';      // Index kind
-      precision?: number;           // Precision for range indexes
-      dataType: 'String' | 'Number' // Data type
-    }>
+interface IndexingPolicy {
+  automatic?: boolean;                 // Enable automatic indexing
+  includedPaths?: Array<{              // Paths to index
+    path: string;                      // Path pattern (e.g., '/title/?')
   }>;
-  excludedPaths?: Array<{          // Paths to exclude from indexing
+  excludedPaths?: Array<{              // Paths to exclude from indexing
     path: string;
   }>;
-  compositeIndexes?: Array<        // Composite indexes for multi-field sorting
+  compositeIndexes?: Array<            // Composite indexes for multi-field sorting
     Array<{
       path: string;
-      order: 'ascending' | 'descending';
+      order?: 'ascending' | 'descending';
     }>
   >;
-  spatialIndexes?: Array<{         // Spatial indexes (advanced)
+  spatialIndexes?: Array<{             // Spatial indexes (advanced)
     path: string;
-    types: Array<'Point' | 'LineString' | 'Polygon' | 'MultiPolygon'>;
+    types: string[];                   // e.g. 'Point', 'LineString', 'Polygon', 'MultiPolygon'
   }>;
 }
 ```
