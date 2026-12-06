@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.2] - 2026-12-06
+
+### Fixed
+- Filters on array fields work: `contains` matches array elements, and `containsAny` and `containsAll` filter instead of being ignored.
+- Filters on nested object fields, such as `where: { address: { city: "Tbilisi" } }`, filter instead of being ignored.
+- Field names containing quotes or backslashes no longer break queries, and keys passed to `where`, `select` or `orderBy` can no longer change the generated SQL.
+- Aggregates and `groupBy` work on field names that are not plain identifiers, such as `order-total`.
+- `groupBy` returns per-field counts for `_count: { select }` instead of 0.
+- `findMany` returns no documents for `take: 0`, and `skip` without `take` no longer fails with a syntax error.
+- `select` leaves out fields set to `false`.
+
 ## [0.10.1] - 2026-10-19
 
 ### Documentation
