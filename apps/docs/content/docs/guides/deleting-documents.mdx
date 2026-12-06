@@ -91,8 +91,8 @@ async function restoreUser(id: string, email: string) {
     where: { id, email },
     data: {
       isDeleted: false,
-      deletedAt: null,
-      deletedBy: null
+      deletedAt: undefined,
+      deletedBy: undefined
     }
   });
 }
@@ -253,10 +253,10 @@ try {
     where: { id: 'user_123', email: 'john@example.com' }
   });
 } catch (error) {
-  if (error.code === 404) {
+  if (isCosmosError(error) && error.statusCode === 404) {
     // Document not found
     console.error('User not found');
-  } else if (error.code === 429) {
+  } else if (isCosmosError(error) && error.statusCode === 429) {
     // Rate limit exceeded
     console.error('Rate limit exceeded, please retry');
   } else {
@@ -303,6 +303,7 @@ async function moveToRecycleBin(postId: string, userId: string) {
   const post = await db.posts.findUnique({
     where: { id: postId, userId }
   });
+  if (!post) return;
 
   await db.recycleBin.create({
     data: {
@@ -324,6 +325,7 @@ async function restoreFromRecycleBin(itemId: string) {
   const binItem = await db.recycleBin.findUnique({
     where: { id: itemId }
   });
+  if (!binItem) return;
 
   if (binItem.deletedItemType === 'post') {
     await db.posts.create({

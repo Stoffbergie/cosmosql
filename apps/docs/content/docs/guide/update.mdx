@@ -54,23 +54,14 @@ The `upsert` operation inserts if the document doesn't exist, or updates if it d
 
 ```typescript
 await db.users.upsert({
-  where: {
-    id: 'user_123',
-    email: 'john@example.com'
-  },
-  create: {
-    // Full user object for creation
+  data: {
+    // Full user object: created if missing, replaced if it exists
     id: 'user_123',
     email: 'john@example.com',
     name: 'John Doe',
-    age: 30,
+    age: 31,
     isActive: true,
     createdAt: new Date()
-  },
-  update: {
-    // Partial update
-    age: 31,
-    name: 'John Updated'
   }
 });
 ```
@@ -112,7 +103,7 @@ await db.posts.update({
 
 ```typescript
 // Update status with validation
-const validTransitions = {
+const validTransitions: Record<string, string[]> = {
   draft: ['published', 'archived'],
   published: ['archived'],
   archived: [] // terminal state
@@ -158,6 +149,7 @@ await db.posts.update({
 const post = await db.posts.findUnique({
   where: { id: 'post_1', userId: 'user_123' }
 });
+if (!post) throw new Error('Post not found');
 
 await db.posts.update({
   where: { id: 'post_1', userId: 'user_123' },
@@ -245,13 +237,13 @@ try {
     data: { age: 31 }
   });
 } catch (error) {
-  if (error.code === 404) {
+  if (isCosmosError(error) && error.statusCode === 404) {
     // Document not found
     console.error('User not found');
-  } else if (error.code === 429) {
+  } else if (isCosmosError(error) && error.statusCode === 429) {
     // Rate limit exceeded
     console.error('Rate limit exceeded, please retry');
-  } else if (error.code === 412) {
+  } else if (isCosmosError(error) && error.statusCode === 412) {
     // Precondition failed (e.g., ETag mismatch)
     console.error('Document was modified, please retry');
   } else {

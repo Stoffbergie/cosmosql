@@ -140,10 +140,10 @@ try {
     }
   });
 } catch (error) {
-  if (error.code === 409) {
+  if (isCosmosError(error) && error.statusCode === 409) {
     // Document with this ID already exists
     console.error('User already exists');
-  } else if (error.code === 429) {
+  } else if (isCosmosError(error) && error.statusCode === 429) {
     // Rate limit exceeded
     console.error('Rate limit exceeded, please retry');
   } else {
@@ -183,7 +183,6 @@ const category = await db.categories.create({
   data: {
     id: 'cat_tech',
     name: 'Technology',
-    parentId: null,
     createdAt: new Date()
   }
 });

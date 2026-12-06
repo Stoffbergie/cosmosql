@@ -28,12 +28,12 @@ const user = await db.users.create({
 Creates multiple documents in a single operation. All documents must share the same partition key.
 
 ```typescript
-await db.users.createMany({
+await db.posts.createMany({
   data: [
-    { id: 'user_1', email: 'user1@test.com', name: 'User 1', age: 25 },
-    { id: 'user_2', email: 'user2@test.com', name: 'User 2', age: 30 }
+    { id: 'post_1', userId: 'user_123', title: 'First' },
+    { id: 'post_2', userId: 'user_123', title: 'Second' }
   ],
-  partitionKey: 'shared@email.com' // All must share partition key
+  partitionKey: 'user_123' // All must share partition key
 });
 ```
 
@@ -81,19 +81,13 @@ Updates a document if it exists, creates it if it doesn't.
 
 ```typescript
 await db.users.upsert({
-  where: {
-    id: 'user_123',
-    email: 'john@example.com'
-  },
-  create: {
+  data: {
+    // Full document: created if missing, replaced if it exists
     id: 'user_123',
     email: 'john@example.com',
     name: 'New User',
-    age: 25
-  },
-  update: {
-    age: 26,
-    name: 'Updated Name'
+    age: 25,
+    createdAt: new Date()
   }
 });
 ```
@@ -117,8 +111,9 @@ Deletes multiple documents matching criteria. Can be used within a partition or 
 
 ```typescript
 // Delete within a partition
-const deletedCount = await db.users.deleteMany({
+const result = await db.users.deleteMany({
   partitionKey: 'tenant-1',
+  confirm: true, // Required: deleteMany throws without it
   where: {
     isActive: false,
     createdAt: { lt: new Date('2023-01-01') }
@@ -128,6 +123,7 @@ const deletedCount = await db.users.deleteMany({
 // Delete across partitions (expensive)
 await db.users.deleteMany({
   enableCrossPartitionQuery: true,
+  confirm: true,
   where: { status: 'deleted' }
 });
 ```
@@ -152,6 +148,7 @@ For multi-document operations (`updateMany`, `deleteMany`):
 ```typescript
 await db.users.deleteMany({
   partitionKey: 'tenant-1',
+  confirm: true,
   where: {
     isActive: false,
     createdAt: { lt: new Date('2023-01-01') }
@@ -188,8 +185,8 @@ await db.users.updateMany({
 ### `partitionKey` - Scope to partition
 
 ```typescript
-await db.users.deleteMany({ partitionKey: 'john@example.com', where: { isActive: false } });   // Single value
-await db.users.deleteMany({ partitionKey: ['tenant_1', 'org_a'], where: { isActive: false } }); // Composite partition key (array)
+await db.users.deleteMany({ partitionKey: 'john@example.com', where: { isActive: false }, confirm: true });   // Single value
+await db.users.deleteMany({ partitionKey: ['tenant_1', 'org_a'], where: { isActive: false }, confirm: true }); // Composite partition key (array)
 ```
 
 ### `enableCrossPartitionQuery` - Allow cross-partition operations
@@ -197,6 +194,7 @@ await db.users.deleteMany({ partitionKey: ['tenant_1', 'org_a'], where: { isActi
 ```typescript
 await db.users.deleteMany({
   enableCrossPartitionQuery: true, // Must explicitly opt-in for multi-document operations
+  confirm: true,
   where: { status: 'deleted' }
 });
 ```
