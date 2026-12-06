@@ -18,23 +18,23 @@
     "fumadocs-core": "16.19.11",
     "fumadocs-mdx": "15.6.6",
     "fumadocs-ui": "16.19.11",
-    "lucide-react": "^0.548.0",
+    "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "shiki": "^3.14.0"
+    "shiki": "^4.6.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.16",
     "@types/mdx": "^2.0.13",
-    "@types/node": "^24.9.2",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "lightningcss": "^1.30.2",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.16",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "optionalDependencies": {
     "@tailwindcss/oxide-darwin-arm64": "^4.1.16",
