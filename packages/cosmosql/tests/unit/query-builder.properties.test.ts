@@ -223,6 +223,34 @@ describe("query builder invariants", () => {
 		);
 	});
 
+	test("a projection selects exactly the fields marked true", async () => {
+		const projection = fc
+			.record(
+				{
+					name: fc.boolean(),
+					score: fc.boolean(),
+					active: fc.boolean(),
+				},
+				{ requiredKeys: [] },
+			)
+			.filter((select) => Object.values(select).includes(true));
+
+		await fc.assert(
+			fc.asyncProperty(projection, async (select) => {
+				const requests = installFakeCosmos(() => ({ body: { Documents: [] } }));
+				const db = await connect();
+
+				await db.items.findMany({ partitionKey: "t", select });
+
+				const selected = Object.keys(select).filter(
+					(field) => select[field as keyof typeof select],
+				);
+				const projected = requests[0].body.query.match(/^SELECT (.*) FROM c$/)[1];
+				expect(projected).toBe(selected.map((field) => `c["${field}"]`).join(", "));
+			}),
+		);
+	});
+
 	test("take and skip return the same page as slicing the full result", async () => {
 		const pageBound = fc.option(fc.nat({ max: 12 }), { nil: undefined });
 

@@ -194,7 +194,9 @@ export class FindOperations<
 			const builder = new QueryBuilder<InferSchema<TSchema>>();
 
 			if (select) {
-				const fields = Object.keys(select);
+				const fields = Object.entries(select)
+					.filter(([, include]) => Boolean(include))
+					.map(([field]) => field);
 				builder.select(fields);
 			}
 
@@ -238,7 +240,9 @@ export class FindOperations<
 		const builder = new QueryBuilder<InferSchema<TSchema>>();
 
 		if (select) {
-			const fields = Object.keys(select);
+			const fields = Object.entries(select)
+				.filter(([, include]) => Boolean(include))
+				.map(([field]) => field);
 			builder.select(fields);
 		}
 
