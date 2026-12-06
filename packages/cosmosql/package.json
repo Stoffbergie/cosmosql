@@ -48,17 +48,13 @@
   },
   "homepage": "https://cosmosql.dev",
   "devDependencies": {
-    "@azure/cosmos": "^4.7.0",
+    "@azure/cosmos": "^4.10.3",
     "@types/bun": "1.4.2",
-    "@types/node": "^20.0.0",
-    "@typescript-eslint/eslint-plugin": "^6.0.0",
-    "@typescript-eslint/parser": "^6.0.0",
-    "esbuild": "^0.19.0",
-    "eslint": "^8.50.0",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
     "fast-check": "4.11.0",
-    "prettier": "^3.0.0",
-    "typescript": "^5.2.0",
-    "vitest": "^5.0.3"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18.0.0",
