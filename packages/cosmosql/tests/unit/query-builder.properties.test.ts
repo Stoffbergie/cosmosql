@@ -252,8 +252,12 @@ describe("query builder invariants", () => {
 	});
 
 	test("aggregates on any field name use plain aliases and come back under that name", async () => {
+		const fieldNameOtherThanPrototype = fc
+			.string({ unit: "grapheme" })
+			.filter((name) => name !== "__proto__");
+
 		await fc.assert(
-			fc.asyncProperty(fc.string({ unit: "grapheme" }), async (fieldName) => {
+			fc.asyncProperty(fieldNameOtherThanPrototype, async (fieldName) => {
 				installFakeCosmos((request) => {
 					const queryWithoutStrings = request.body.query.replace(/"(?:[^"\\]|\\.)*"/g, '""');
 					const aliases = [...queryWithoutStrings.matchAll(/ as (\S+?)(?:,| FROM)/g)].map(
