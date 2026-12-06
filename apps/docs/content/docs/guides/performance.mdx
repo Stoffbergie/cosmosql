@@ -11,14 +11,14 @@ description: Optimize your CosmosQL queries for speed and cost efficiency
 
 ```typescript
 // ❌ BAD: Cross-partition query (expensive)
-const user = await db.users.findMany({
+const allAdults = await db.users.findMany({
   enableCrossPartitionQuery: true,
   where: { age: { gt: 18 } }
 });
 // Cost: ~50-100 RU
 
 // ✅ GOOD: Partition-scoped query
-const user = await db.users.findMany({
+const partitionAdults = await db.users.findMany({
   partitionKey: 'john@example.com',
   where: { age: { gt: 18 } }
 });
@@ -33,7 +33,7 @@ const user = await db.users.findMany({
 
 ```typescript
 // ❌ OK: Query for single document
-const user = await db.users.findMany({
+const matches = await db.users.findMany({
   partitionKey: 'john@example.com',
   where: { id: 'user_123' },
   take: 1
@@ -53,7 +53,7 @@ const user = await db.users.findUnique({
 
 ```typescript
 // ❌ BAD: Fetch entire document
-const user = await db.users.findUnique({
+const fullUser = await db.users.findUnique({
   where: { id: 'user_123', email: 'john@example.com' }
 });
 // Returns all fields
@@ -98,15 +98,15 @@ const users = container('users', {
   name: field.string(),
   metadata: field.object({ /* large nested object */ })
 }).partitionKey('email')
-  .indexingPolicy({
+  .indexing({
     automatic: true,
     includedPaths: [
-      '/id/?',
-      '/email/?',
-      '/name/?'
+      { path: '/id/?' },
+      { path: '/email/?' },
+      { path: '/name/?' }
     ],
     excludedPaths: [
-      '/metadata/*' // Don't index large nested objects
+      { path: '/metadata/*' } // Don't index large nested objects
     ]
   });
 ```
