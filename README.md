@@ -1,13 +1,34 @@
-# CosmosQL
+<p align="center">
+  <img src="apps/docs/src/app/icon.svg" width="72" height="72" alt="" />
+</p>
 
-Query Azure Cosmos DB with a type-safe, zero-dependency client. Partition keys are enforced by the type checker, and cross-partition queries require an explicit opt-in.
+<h1 align="center">cosmosql</h1>
 
-[![npm version](https://img.shields.io/npm/v/cosmosql)](https://www.npmjs.com/package/cosmosql)
-[![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+<p align="center">
+  <strong>Query Azure Cosmos DB with a type-safe, zero-dependency client.</strong>
+</p>
 
-```bash
+<p align="center">
+  <a href="https://www.npmjs.com/package/cosmosql"><img src="https://img.shields.io/npm/v/cosmosql?color=171717&label=npm" alt="npm version" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-171717" alt="MIT license" /></a>
+</p>
+
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="https://cosmosql.dev">Documentation</a> ·
+  <a href="packages/cosmosql/README.md">Package README</a> ·
+  <a href="packages/cosmosql/CHANGELOG.md">Changelog</a>
+</p>
+
+---
+
+## Get started
+
+```sh
 npm install cosmosql
 ```
+
+Describe a container once and every query is typed from it. A point read doesn't compile without the partition key, and a query across partitions needs an explicit opt-in.
 
 ```typescript
 import { createClient, container, field } from "cosmosql";
@@ -28,20 +49,21 @@ const user = await db.users.findUnique({
 });
 ```
 
-**[Documentation](https://cosmosql.dev)** · [Package README](packages/cosmosql/README.md) · [Changelog](packages/cosmosql/CHANGELOG.md)
+The [documentation](https://cosmosql.dev) covers queries, writes, aggregations, migrations and the full API.
 
-## Repository
+## Develop
 
-| Path                | Contents                                     |
-| ------------------- | -------------------------------------------- |
-| `packages/cosmosql` | The library published to npm as `cosmosql`   |
+<details>
+<summary><strong>Repository layout and scripts</strong></summary>
+
+| Path                | Contents                                                              |
+| ------------------- | --------------------------------------------------------------------- |
+| `packages/cosmosql` | The library published to npm as `cosmosql`                            |
 | `apps/docs`         | [cosmosql.dev](https://cosmosql.dev), built with Next.js and Fumadocs |
-
-## Development
 
 Requires [Bun](https://bun.sh) 1.2 or newer. Running the Vitest tests also requires Node.js 22.12 or newer.
 
-```bash
+```sh
 bun install          # install every workspace
 bun run dev          # docs site on http://localhost:3000
 bun run test         # library unit tests
@@ -54,10 +76,14 @@ Run a script in one workspace with `bun run --filter <name> <script>`, for examp
 
 Integration tests use a configured Cosmos DB instance and can create, update, and delete data. The Azure authentication suite uses `COSMOSDB_CONNECTION_STRING` and is skipped when it is unset.
 
-## Releasing
-
 Publishing a GitHub release publishes `packages/cosmosql` to npm with provenance.
 
-## License
+</details>
 
-[MIT](LICENSE)
+---
+
+<p align="center">
+  <a href="https://cosmosql.dev">cosmosql.dev</a> ·
+  <a href="https://www.npmjs.com/package/cosmosql">npm</a> ·
+  <a href="LICENSE">MIT licensed</a>
+</p>
