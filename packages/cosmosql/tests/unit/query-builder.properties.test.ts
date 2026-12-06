@@ -169,9 +169,10 @@ describe("query builder invariants", () => {
 				pageBound,
 				async (documents, take, skip) => {
 					installFakeCosmos((request) => {
-						const paging = /^SELECT (?:TOP (\d+) )?\* FROM c(?: OFFSET (\d+) LIMIT (\d+))?$/.exec(
-							request.body.query,
-						);
+						const paging =
+							/^SELECT (?:TOP (\d+) \* FROM c|\* FROM c(?: OFFSET (\d+) LIMIT (\d+))?)$/.exec(
+								request.body.query,
+							);
 						if (paging === null) {
 							return { status: 400, body: { code: "BadRequest", message: "Syntax error" } };
 						}
