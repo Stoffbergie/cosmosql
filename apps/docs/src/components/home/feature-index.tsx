@@ -50,7 +50,7 @@ export function FeatureIndex() {
         <li key={feature.name} className="border-b border-rule">
           <Link
             href={feature.href}
-            className="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-4 gap-y-1 py-5 transition-colors hover:bg-paper-raised md:grid-cols-[3rem_11rem_minmax(0,1fr)_minmax(0,17rem)_1.5rem] md:px-2"
+            className="group grid grid-cols-[2.5rem_minmax(0,1fr)_1.5rem] items-baseline gap-x-4 gap-y-1 py-5 transition-colors hover:bg-paper-raised active:bg-paper-raised md:grid-cols-[3rem_11rem_minmax(0,1fr)_minmax(0,17rem)_1.5rem] md:px-2"
           >
             <span className="font-mono text-[12px] text-ink-3">
               {String(index + 1).padStart(2, "0")}

@@ -60,7 +60,7 @@ export function ApiExplorer({ methods }: ApiExplorerProps) {
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setSelectedIndex(index)}
               onKeyDown={handleKeyDown}
-              className={`group relative flex shrink-0 flex-col items-start gap-0.5 border-rule px-4 py-3 text-left transition-colors md:border-b ${isSelected ? "bg-paper" : "hover:bg-paper/60"}`}
+              className={`group relative flex shrink-0 flex-col items-start gap-0.5 border-rule px-4 py-3 text-left transition-colors md:border-b ${isSelected ? "bg-paper" : "hover:bg-paper/60 active:bg-paper/60"}`}
             >
               <span
                 className={`absolute bottom-0 left-0 h-px w-full bg-signal transition-transform duration-300 md:top-0 md:h-full md:w-px ${isSelected ? "scale-100" : "scale-0"}`}

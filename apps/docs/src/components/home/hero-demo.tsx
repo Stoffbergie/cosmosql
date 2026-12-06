@@ -238,7 +238,7 @@ type DemoActionProps = {
 
 function DemoAction({ phase, onFix, onBreak }: DemoActionProps) {
   const buttonClass =
-    "h-7 px-2.5 text-ink-2 transition-colors hover:text-signal-ink disabled:opacity-0";
+    "h-7 px-2.5 text-ink-2 transition-colors hover:text-signal-ink active:text-signal-ink disabled:opacity-0";
 
   if (phase === "fixed") {
     return (

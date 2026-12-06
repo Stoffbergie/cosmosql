@@ -203,7 +203,7 @@ export default function HomePage() {
             <InstallCommand />
             <Link
               href={QUICKSTART_URL}
-              className="group flex h-12 items-center justify-between bg-ink px-5 font-mono text-[13px] text-paper transition-colors hover:bg-signal-ink"
+              className="group flex h-12 items-center justify-between bg-ink px-5 font-mono text-[13px] text-paper transition-colors hover:bg-signal-ink active:bg-signal-ink"
             >
               Five-minute quickstart
               <span

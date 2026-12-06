@@ -39,7 +39,7 @@ export function InstallCommand() {
               role="tab"
               aria-selected={isSelected}
               onClick={() => setSelectedName(manager.name)}
-              className={`relative px-3.5 py-2 text-[12px] transition-colors ${isSelected ? "text-ink" : "text-ink-3 hover:text-ink-2"}`}
+              className={`relative px-3.5 py-2 text-[12px] transition-colors ${isSelected ? "text-ink" : "text-ink-3 hover:text-ink-2 active:text-ink-2"}`}
             >
               {manager.name}
               {isSelected && (
@@ -57,7 +57,7 @@ export function InstallCommand() {
         <button
           type="button"
           onClick={copyCommand}
-          className="shrink-0 px-2 py-1 text-[12px] text-ink-3 transition-colors hover:text-ink"
+          className="shrink-0 px-2 py-1 text-[12px] text-ink-3 transition-colors hover:text-ink active:text-ink"
           aria-label={`Copy ${selected.command}`}
         >
           {copied ? "copied" : "copy"}
