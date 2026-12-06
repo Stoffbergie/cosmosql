@@ -53,9 +53,9 @@ const numberFilter = fc.oneof(
 
 const arrayFilter = fc.record(
 	{
-		contains: fc.string(),
-		containsAny: fc.array(fc.string(), { maxLength: 3 }),
-		containsAll: fc.array(fc.string(), { maxLength: 3 }),
+		contains: fc.option(fc.string(), { nil: undefined }),
+		containsAny: fc.option(fc.array(fc.string(), { maxLength: 3 }), { nil: undefined }),
+		containsAll: fc.option(fc.array(fc.string(), { maxLength: 3 }), { nil: undefined }),
 	},
 	{ requiredKeys: [] },
 );
@@ -99,6 +99,9 @@ function leafValues(filter: Record<string, unknown>): unknown[] {
 			values.push(...leafValues(value as Record<string, unknown>));
 		} else {
 			for (const [operator, operand] of Object.entries(value)) {
+				if (operand === undefined) {
+					continue;
+				}
 				if (operator === "containsAny" || operator === "containsAll") {
 					values.push(...(operand as unknown[]));
 				} else {
@@ -120,6 +123,8 @@ function constrainedPaths(filter: Record<string, unknown>, parent: string): stri
 			paths.push(...constrainedPaths(value as Record<string, unknown>, path));
 		} else if (leafValues({ [key]: value }).length > 0) {
 			paths.push(path);
+		} else if (Array.isArray((value as { containsAny?: unknown[] }).containsAny)) {
+			paths.push("false");
 		}
 	}
 	return paths;

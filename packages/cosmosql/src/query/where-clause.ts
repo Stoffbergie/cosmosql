@@ -100,6 +100,9 @@ export function buildWhereConditions(
 		}
 
 		for (const [operator, operand] of Object.entries(value)) {
+			if (operand === undefined) {
+				continue;
+			}
 			const condition = operatorCondition(path, operator, operand, parameters);
 			if (condition !== undefined) {
 				conditions.push(condition);
