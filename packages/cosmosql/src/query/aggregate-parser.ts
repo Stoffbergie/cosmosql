@@ -66,49 +66,13 @@ export class AggregateResultParser {
 		Ops extends AggregateOperations<T>,
 	>(rawResults: any[], options: GroupByOptions<T, By> & Ops): GroupByResult<T, By, Ops> {
 		return rawResults.map((raw) => {
-			const result: any = {};
-
-			// Copy grouped fields
+			const groupValues: any = {};
 			const byFields = Array.isArray(options.by) ? options.by : [options.by];
 			for (const field of byFields) {
-				const fieldStr = String(field);
-				result[field] = raw[fieldStr] ?? null;
+				groupValues[field] = raw[String(field)] ?? null;
 			}
 
-			// Parse aggregations
-			if (options._count) {
-				result._count = raw._count ?? 0;
-			}
-
-			if (options._sum) {
-				result._sum = {};
-				for (const field of Object.keys(options._sum)) {
-					result._sum[field] = raw[`_sum_${field}`] ?? null;
-				}
-			}
-
-			if (options._avg) {
-				result._avg = {};
-				for (const field of Object.keys(options._avg)) {
-					result._avg[field] = raw[`_avg_${field}`] ?? null;
-				}
-			}
-
-			if (options._min) {
-				result._min = {};
-				for (const field of Object.keys(options._min)) {
-					result._min[field] = raw[`_min_${field}`] ?? null;
-				}
-			}
-
-			if (options._max) {
-				result._max = {};
-				for (const field of Object.keys(options._max)) {
-					result._max[field] = raw[`_max_${field}`] ?? null;
-				}
-			}
-
-			return result;
+			return { ...groupValues, ...this.parseAggregateResult(raw, options) };
 		}) as GroupByResult<T, By, Ops>;
 	}
 }

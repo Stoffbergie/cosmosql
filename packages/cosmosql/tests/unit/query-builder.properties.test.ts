@@ -291,6 +291,45 @@ describe("query builder invariants", () => {
 		);
 	});
 
+	test("each group decodes its aggregations the same way a whole-partition aggregate does", async () => {
+		const fieldSelection = fc.constantFrom(
+			{ score: true as const },
+			{ name: true as const, score: true as const },
+		);
+		const aggregations = fc.record(
+			{
+				_count: fc.oneof(fc.constant(true as const), fc.record({ select: fieldSelection })),
+				_sum: fc.constant({ score: true as const }),
+				_avg: fc.constant({ score: true as const }),
+				_min: fieldSelection,
+				_max: fieldSelection,
+			},
+			{ requiredKeys: ["_count"] },
+		);
+
+		await fc.assert(
+			fc.asyncProperty(aggregations, async (options) => {
+				installFakeCosmos((request) => {
+					const aliases = [...request.body.query.matchAll(/ as (a\d+)/g)].map((match) => match[1]);
+					const row = Object.fromEntries(aliases.map((alias, index) => [alias, index + 1]));
+					return { body: { Documents: [row] } };
+				});
+				const db = await connect();
+				const untypedItems = db.items as any;
+
+				const totals = await untypedItems.aggregate({ partitionKey: "t", ...options });
+				const groups = await untypedItems.groupBy({ partitionKey: "t", by: "active", ...options });
+
+				const { active, ...groupAggregations } = groups[0];
+				const shiftedTotals = JSON.parse(
+					JSON.stringify(totals, (_key, value) => (typeof value === "number" ? value + 1 : value)),
+				);
+				expect(active).toBe(1);
+				expect(groupAggregations).toEqual(shiftedTotals);
+			}),
+		);
+	});
+
 	test("take and skip return the same page as slicing the full result", async () => {
 		const pageBound = fc.option(fc.nat({ max: 12 }), { nil: undefined });
 
