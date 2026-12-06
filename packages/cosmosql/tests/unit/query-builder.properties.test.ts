@@ -159,20 +159,43 @@ describe("query builder invariants", () => {
 		);
 	});
 
-	test("take alone becomes TOP and take with skip becomes OFFSET then LIMIT", async () => {
+	test("take and skip return the same page as slicing the full result", async () => {
+		const pageBound = fc.option(fc.nat({ max: 12 }), { nil: undefined });
+
 		await fc.assert(
 			fc.asyncProperty(
-				fc.integer({ min: 1, max: 10_000 }),
-				fc.integer({ min: 1, max: 10_000 }),
-				async (take, skip) => {
-					const requests = installFakeCosmos(() => ({ body: { Documents: [] } }));
+				fc.array(fc.record({ id: fc.uuid() }), { maxLength: 10 }),
+				pageBound,
+				pageBound,
+				async (documents, take, skip) => {
+					installFakeCosmos((request) => {
+						const paging =
+							/^SELECT (?:TOP (\d+) \* FROM c|\* FROM c(?: OFFSET (\d+) LIMIT (\d+))?)$/.exec(
+								request.body.query,
+							);
+						if (paging === null) {
+							return { status: 400, body: { code: "BadRequest", message: "Syntax error" } };
+						}
+						const [, top, offset, limit] = paging;
+						let page = documents;
+						if (top !== undefined) {
+							page = page.slice(0, Number(top));
+						}
+						if (offset !== undefined) {
+							page = page.slice(Number(offset), Number(offset) + Number(limit));
+						}
+						return { body: { Documents: page } };
+					});
 					const db = await connect();
 
-					await db.items.findMany({ partitionKey: "t", take });
-					await db.items.findMany({ partitionKey: "t", take, skip });
+					const result = await db.items.findMany({ partitionKey: "t", take, skip });
 
-					expect(requests[0].body.query).toBe(`SELECT TOP ${take} * FROM c`);
-					expect(requests[1].body.query).toBe(`SELECT * FROM c OFFSET ${skip} LIMIT ${take}`);
+					const start = skip ?? 0;
+					let end: number | undefined;
+					if (take !== undefined) {
+						end = start + take;
+					}
+					expect(result).toEqual(documents.slice(start, end));
 				},
 			),
 		);

@@ -1,6 +1,8 @@
 import type { OrderByInput, WhereInput } from "../types";
 import { propertyReference } from "./property-reference";
 
+const largestCosmosLimit = 2147483647;
+
 export class QueryBuilder<T> {
 	private selectFields: string[] = [];
 	private whereConditions: string[] = [];
@@ -120,6 +122,8 @@ export class QueryBuilder<T> {
 			query += ` OFFSET ${this.offsetValue}`;
 			if (this.limitValue !== undefined) {
 				query += ` LIMIT ${this.limitValue}`;
+			} else {
+				query += ` LIMIT ${largestCosmosLimit}`;
 			}
 		}
 

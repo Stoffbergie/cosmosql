@@ -206,7 +206,7 @@ export class FindOperations<
 				builder.orderBy(orderBy);
 			}
 
-			if (take) {
+			if (take !== undefined) {
 				builder.take(take);
 			}
 
@@ -250,7 +250,7 @@ export class FindOperations<
 			builder.orderBy(orderBy);
 		}
 
-		if (take) {
+		if (take !== undefined) {
 			builder.take(take);
 		}
 
