@@ -126,6 +126,39 @@ describe("query builder invariants", () => {
 		);
 	});
 
+	test("any field name is quoted so it reads back as itself and nothing else", async () => {
+		await fc.assert(
+			fc.asyncProperty(fc.string({ unit: "grapheme" }), fc.string(), async (fieldName, value) => {
+				const requests = installFakeCosmos(() => ({ body: { Documents: [0] } }));
+				const db = await connect();
+				const untypedItems = db.items as any;
+
+				await untypedItems.findMany({
+					partitionKey: "t",
+					select: { [fieldName]: true },
+					where: { [fieldName]: value },
+					orderBy: { [fieldName]: "asc" },
+				});
+				await untypedItems.count({ partitionKey: "t", where: { [fieldName]: value } });
+
+				for (const request of requests) {
+					const { query } = request.body as { query: string };
+					const references = query.match(/c\[("(?:[^"\\]|\\.)*")\]/g) ?? [];
+					const queryWithoutReferences = references.reduce(
+						(remaining, reference) => remaining.replace(reference, "c.field"),
+						query,
+					);
+
+					expect(references.length).toBeGreaterThan(0);
+					for (const reference of references) {
+						expect(JSON.parse(reference.slice(2, -1))).toBe(fieldName);
+					}
+					expect(queryWithoutReferences).not.toMatch(/["\\]/);
+				}
+			}),
+		);
+	});
+
 	test("take alone becomes TOP and take with skip becomes OFFSET then LIMIT", async () => {
 		await fc.assert(
 			fc.asyncProperty(

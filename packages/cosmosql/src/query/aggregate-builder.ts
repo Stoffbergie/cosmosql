@@ -1,4 +1,5 @@
 import type { OrderByInput, WhereInput } from "../types";
+import { propertyReference } from "./property-reference";
 
 export interface AggregateQuery {
 	sql: string;
@@ -45,32 +46,32 @@ export class AggregateQueryBuilder<T> {
 			} else if (options._count.select) {
 				// Count specific fields (count non-null values)
 				for (const [field] of Object.entries(options._count.select)) {
-					selections.push(`COUNT(c["${field}"]) as _count_${field}`);
+					selections.push(`COUNT(${propertyReference("c", field)}) as _count_${field}`);
 				}
 			}
 		}
 
 		if (options._sum) {
 			for (const [field] of Object.entries(options._sum)) {
-				selections.push(`SUM(c["${field}"]) as _sum_${field}`);
+				selections.push(`SUM(${propertyReference("c", field)}) as _sum_${field}`);
 			}
 		}
 
 		if (options._avg) {
 			for (const [field] of Object.entries(options._avg)) {
-				selections.push(`AVG(c["${field}"]) as _avg_${field}`);
+				selections.push(`AVG(${propertyReference("c", field)}) as _avg_${field}`);
 			}
 		}
 
 		if (options._min) {
 			for (const [field] of Object.entries(options._min)) {
-				selections.push(`MIN(c["${field}"]) as _min_${field}`);
+				selections.push(`MIN(${propertyReference("c", field)}) as _min_${field}`);
 			}
 		}
 
 		if (options._max) {
 			for (const [field] of Object.entries(options._max)) {
-				selections.push(`MAX(c["${field}"]) as _max_${field}`);
+				selections.push(`MAX(${propertyReference("c", field)}) as _max_${field}`);
 			}
 		}
 
@@ -112,7 +113,7 @@ export class AggregateQueryBuilder<T> {
 		const byFields = Array.isArray(options.by) ? options.by : [options.by];
 		for (const field of byFields) {
 			const fieldStr = String(field);
-			selections.push(`c["${fieldStr}"] as ${fieldStr}`);
+			selections.push(`${propertyReference("c", fieldStr)} as ${fieldStr}`);
 		}
 
 		// Aggregations
@@ -122,32 +123,32 @@ export class AggregateQueryBuilder<T> {
 			} else if (options._count.select) {
 				// Count specific fields (count non-null values)
 				for (const [field] of Object.entries(options._count.select)) {
-					selections.push(`COUNT(c["${field}"]) as _count_${field}`);
+					selections.push(`COUNT(${propertyReference("c", field)}) as _count_${field}`);
 				}
 			}
 		}
 
 		if (options._sum) {
 			for (const [field] of Object.entries(options._sum)) {
-				selections.push(`SUM(c["${field}"]) as _sum_${field}`);
+				selections.push(`SUM(${propertyReference("c", field)}) as _sum_${field}`);
 			}
 		}
 
 		if (options._avg) {
 			for (const [field] of Object.entries(options._avg)) {
-				selections.push(`AVG(c["${field}"]) as _avg_${field}`);
+				selections.push(`AVG(${propertyReference("c", field)}) as _avg_${field}`);
 			}
 		}
 
 		if (options._min) {
 			for (const [field] of Object.entries(options._min)) {
-				selections.push(`MIN(c["${field}"]) as _min_${field}`);
+				selections.push(`MIN(${propertyReference("c", field)}) as _min_${field}`);
 			}
 		}
 
 		if (options._max) {
 			for (const [field] of Object.entries(options._max)) {
-				selections.push(`MAX(c["${field}"]) as _max_${field}`);
+				selections.push(`MAX(${propertyReference("c", field)}) as _max_${field}`);
 			}
 		}
 
@@ -155,7 +156,7 @@ export class AggregateQueryBuilder<T> {
 		const whereClause = this.buildWhereClause(options.where, parameters);
 
 		// GROUP BY clause
-		const groupByClause = ` GROUP BY ${byFields.map((f) => `c["${String(f)}"]`).join(", ")}`;
+		const groupByClause = ` GROUP BY ${byFields.map((f) => propertyReference("c", String(f))).join(", ")}`;
 
 		const sql = `SELECT ${selections.join(", ")} FROM c${whereClause}${groupByClause}`;
 
@@ -176,8 +177,7 @@ export class AggregateQueryBuilder<T> {
 		const conditions: string[] = [];
 
 		for (const [key, value] of Object.entries(where)) {
-			// Use bracket notation to avoid reserved word issues
-			const fieldPath = `c["${key}"]`;
+			const fieldPath = propertyReference("c", key);
 
 			if (value === null || value === undefined) {
 				continue;
