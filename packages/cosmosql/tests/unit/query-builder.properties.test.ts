@@ -251,6 +251,46 @@ describe("query builder invariants", () => {
 		);
 	});
 
+	test("aggregates on any field name use plain aliases and come back under that name", async () => {
+		const fieldNameOtherThanPrototype = fc
+			.string({ unit: "grapheme" })
+			.filter((name) => name !== "__proto__");
+
+		await fc.assert(
+			fc.asyncProperty(fieldNameOtherThanPrototype, async (fieldName) => {
+				installFakeCosmos((request) => {
+					const queryWithoutStrings = request.body.query.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+					const aliases = [...queryWithoutStrings.matchAll(/ as (\S+?)(?:,| FROM)/g)].map(
+						(match) => match[1],
+					);
+					const row = Object.fromEntries(aliases.map((alias, index) => [alias, index]));
+					for (const alias of aliases) {
+						expect(alias).toMatch(/^a\d+$/);
+					}
+					return { body: { Documents: [row] } };
+				});
+				const db = await connect();
+				const untypedItems = db.items as any;
+
+				const totals = await untypedItems.aggregate({
+					partitionKey: "t",
+					_sum: { [fieldName]: true },
+					_max: { [fieldName]: true },
+				});
+				const groups = await untypedItems.groupBy({
+					partitionKey: "t",
+					by: fieldName,
+					_count: true,
+				});
+
+				expect(totals._sum[fieldName]).toBe(0);
+				expect(totals._max[fieldName]).toBe(1);
+				expect(groups[0][fieldName]).toBe(0);
+				expect(groups[0]._count).toBe(1);
+			}),
+		);
+	});
+
 	test("take and skip return the same page as slicing the full result", async () => {
 		const pageBound = fc.option(fc.nat({ max: 12 }), { nil: undefined });
 

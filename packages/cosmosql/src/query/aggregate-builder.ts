@@ -5,6 +5,66 @@ import { buildWhereConditions, type QueryParameter } from "./where-clause";
 export interface AggregateQuery {
 	sql: string;
 	parameters: Array<{ name: string; value: any }>;
+	resultKeys: Record<string, string>;
+}
+
+type AggregationOptions = {
+	_count?: true | { select?: Partial<Record<string, true>> };
+	_sum?: Partial<Record<string, true>>;
+	_avg?: Partial<Record<string, true>>;
+	_min?: Partial<Record<string, true>>;
+	_max?: Partial<Record<string, true>>;
+};
+
+class OutputAliases {
+	readonly resultKeys: Record<string, string> = {};
+
+	add(resultKey: string): string {
+		const alias = `a${Object.keys(this.resultKeys).length}`;
+		this.resultKeys[alias] = resultKey;
+		return alias;
+	}
+}
+
+export function renameResultKeys(
+	row: Record<string, unknown>,
+	resultKeys: Record<string, string>,
+): Record<string, any> {
+	const renamed: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(row)) {
+		renamed[resultKeys[key] ?? key] = value;
+	}
+	return renamed;
+}
+
+function aggregationSelections(options: AggregationOptions, aliases: OutputAliases): string[] {
+	const selections: string[] = [];
+
+	if (options._count === true) {
+		selections.push(`COUNT(1) as ${aliases.add("_count")}`);
+	} else if (options._count?.select) {
+		for (const field of Object.keys(options._count.select)) {
+			selections.push(
+				`COUNT(${propertyReference("c", field)}) as ${aliases.add(`_count_${field}`)}`,
+			);
+		}
+	}
+
+	const functions = [
+		["_sum", "SUM", options._sum],
+		["_avg", "AVG", options._avg],
+		["_min", "MIN", options._min],
+		["_max", "MAX", options._max],
+	] as const;
+	for (const [prefix, sqlFunction, fields] of functions) {
+		for (const field of Object.keys(fields ?? {})) {
+			selections.push(
+				`${sqlFunction}(${propertyReference("c", field)}) as ${aliases.add(`${prefix}_${field}`)}`,
+			);
+		}
+	}
+
+	return selections;
 }
 
 export class AggregateQueryBuilder<T> {
@@ -19,7 +79,7 @@ export class AggregateQueryBuilder<T> {
 		// Use SELECT VALUE for single count result
 		const sql = `SELECT VALUE COUNT(1) FROM c${whereClause}`;
 
-		return { sql, parameters };
+		return { sql, parameters, resultKeys: {} };
 	}
 
 	/**
@@ -34,43 +94,8 @@ export class AggregateQueryBuilder<T> {
 		_max?: Partial<Record<string, true>>;
 	}): AggregateQuery {
 		const parameters: Array<{ name: string; value: any }> = [];
-		const selections: string[] = [];
-
-		// Build aggregation selections
-		if (options._count) {
-			if (options._count === true) {
-				selections.push("COUNT(1) as _count");
-			} else if (options._count.select) {
-				// Count specific fields (count non-null values)
-				for (const [field] of Object.entries(options._count.select)) {
-					selections.push(`COUNT(${propertyReference("c", field)}) as _count_${field}`);
-				}
-			}
-		}
-
-		if (options._sum) {
-			for (const [field] of Object.entries(options._sum)) {
-				selections.push(`SUM(${propertyReference("c", field)}) as _sum_${field}`);
-			}
-		}
-
-		if (options._avg) {
-			for (const [field] of Object.entries(options._avg)) {
-				selections.push(`AVG(${propertyReference("c", field)}) as _avg_${field}`);
-			}
-		}
-
-		if (options._min) {
-			for (const [field] of Object.entries(options._min)) {
-				selections.push(`MIN(${propertyReference("c", field)}) as _min_${field}`);
-			}
-		}
-
-		if (options._max) {
-			for (const [field] of Object.entries(options._max)) {
-				selections.push(`MAX(${propertyReference("c", field)}) as _max_${field}`);
-			}
-		}
+		const aliases = new OutputAliases();
+		const selections = aggregationSelections(options, aliases);
 
 		if (selections.length === 0) {
 			throw new Error(
@@ -84,7 +109,7 @@ export class AggregateQueryBuilder<T> {
 		// Combine into SQL
 		const sql = `SELECT ${selections.join(", ")} FROM c${whereClause}`;
 
-		return { sql, parameters };
+		return { sql, parameters, resultKeys: aliases.resultKeys };
 	}
 
 	/**
@@ -103,50 +128,15 @@ export class AggregateQueryBuilder<T> {
 		skip?: number;
 	}): AggregateQuery {
 		const parameters: Array<{ name: string; value: any }> = [];
+		const aliases = new OutputAliases();
 		const selections: string[] = [];
 
-		// Group by fields (use dot notation for GROUP BY)
 		const byFields = Array.isArray(options.by) ? options.by : [options.by];
 		for (const field of byFields) {
-			const fieldStr = String(field);
-			selections.push(`${propertyReference("c", fieldStr)} as ${fieldStr}`);
+			const fieldName = String(field);
+			selections.push(`${propertyReference("c", fieldName)} as ${aliases.add(fieldName)}`);
 		}
-
-		// Aggregations
-		if (options._count) {
-			if (options._count === true) {
-				selections.push("COUNT(1) as _count");
-			} else if (options._count.select) {
-				// Count specific fields (count non-null values)
-				for (const [field] of Object.entries(options._count.select)) {
-					selections.push(`COUNT(${propertyReference("c", field)}) as _count_${field}`);
-				}
-			}
-		}
-
-		if (options._sum) {
-			for (const [field] of Object.entries(options._sum)) {
-				selections.push(`SUM(${propertyReference("c", field)}) as _sum_${field}`);
-			}
-		}
-
-		if (options._avg) {
-			for (const [field] of Object.entries(options._avg)) {
-				selections.push(`AVG(${propertyReference("c", field)}) as _avg_${field}`);
-			}
-		}
-
-		if (options._min) {
-			for (const [field] of Object.entries(options._min)) {
-				selections.push(`MIN(${propertyReference("c", field)}) as _min_${field}`);
-			}
-		}
-
-		if (options._max) {
-			for (const [field] of Object.entries(options._max)) {
-				selections.push(`MAX(${propertyReference("c", field)}) as _max_${field}`);
-			}
-		}
+		selections.push(...aggregationSelections(options, aliases));
 
 		// WHERE clause
 		const whereClause = this.buildWhereClause(options.where, parameters);
@@ -156,7 +146,7 @@ export class AggregateQueryBuilder<T> {
 
 		const sql = `SELECT ${selections.join(", ")} FROM c${whereClause}${groupByClause}`;
 
-		return { sql, parameters };
+		return { sql, parameters, resultKeys: aliases.resultKeys };
 	}
 
 	private buildWhereClause(where: WhereInput<T> | undefined, parameters: QueryParameter[]): string {
