@@ -432,13 +432,13 @@ const result = await db.users.findMany({
 // result._count: number
 
 // Count specific fields (non-null values)
-const result = await db.users.findMany({
+const fieldCounts = await db.users.findMany({
   partitionKey: "john@example.com",
   aggregate: {
     _count: { select: { name: true, email: true } }
   }
 });
-// result._count: { name: number, email: number }
+// fieldCounts._count: { name: number, email: number }
 ```
 
 **Sum, Average, Min, Max:**
@@ -1008,11 +1008,11 @@ async function getWarehouseSummary(warehouseId: string) {
 }
 
 // Low stock alerts
-async function getLowStockItems(warehouseId: string) {
+async function getLowStockItems(warehouseId: string, threshold: number) {
   const items = await db.products.findMany({
     partitionKey: warehouseId,
     where: {
-      stock: { lte: field.number() }, // Stock <= reorderPoint
+      stock: { lte: threshold }, // Stock <= threshold
     },
   });
 
@@ -1020,7 +1020,7 @@ async function getLowStockItems(warehouseId: string) {
   const stats = await db.products.aggregate({
     partitionKey: warehouseId,
     where: {
-      stock: { lte: field.number() },
+      stock: { lte: threshold },
     },
     _count: true,
     _sum: { stock: true },
@@ -1029,7 +1029,7 @@ async function getLowStockItems(warehouseId: string) {
   return {
     items,
     totalLowStockItems: stats._count,
-    totalLowStockUnits: stats._sum.stock || 0,
+    totalLowStockUnits: stats._sum?.stock ?? 0,
   };
 }
 ```
@@ -1049,7 +1049,7 @@ const count = await db.orders.count({
 });
 
 // Unsupported: cross-partition count needs SDK query coordination
-const count = await db.orders.count({
+const crossPartitionCount = await db.orders.count({
   enableCrossPartitionQuery: true,
 });
 ```
