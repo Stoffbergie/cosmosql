@@ -1,16 +1,16 @@
 import type { OrderByInput, WhereInput } from "../types";
 import { propertyReference } from "./property-reference";
+import { buildWhereConditions, type QueryParameter } from "./where-clause";
 
 const largestCosmosLimit = 2147483647;
 
 export class QueryBuilder<T> {
 	private selectFields: string[] = [];
 	private whereConditions: string[] = [];
-	private parameters: Array<{ name: string; value: any }> = [];
+	private parameters: QueryParameter[] = [];
 	private orderByFields: Array<{ field: string; direction: "ASC" | "DESC" }> = [];
 	private limitValue?: number;
 	private offsetValue?: number;
-	private paramCounter = 0;
 
 	select(fields: string[]): this {
 		this.selectFields = fields;
@@ -18,59 +18,8 @@ export class QueryBuilder<T> {
 	}
 
 	where(conditions: WhereInput<T>): this {
-		this.buildWhereClause(conditions, "c");
+		this.whereConditions.push(...buildWhereConditions(conditions, "c", this.parameters));
 		return this;
-	}
-
-	private buildWhereClause(obj: any, prefix: string): void {
-		for (const [key, value] of Object.entries(obj)) {
-			const fieldPath = propertyReference(prefix, key);
-
-			if (value === null || value === undefined) {
-				continue;
-			}
-
-			if (typeof value === "object" && !Array.isArray(value) && !(value instanceof Date)) {
-				// Operator object
-				for (const [op, val] of Object.entries(value)) {
-					const paramName = `@param${this.paramCounter++}`;
-
-					switch (op) {
-						case "equals":
-							this.whereConditions.push(`${fieldPath} = ${paramName}`);
-							break;
-						case "gt":
-							this.whereConditions.push(`${fieldPath} > ${paramName}`);
-							break;
-						case "gte":
-							this.whereConditions.push(`${fieldPath} >= ${paramName}`);
-							break;
-						case "lt":
-							this.whereConditions.push(`${fieldPath} < ${paramName}`);
-							break;
-						case "lte":
-							this.whereConditions.push(`${fieldPath} <= ${paramName}`);
-							break;
-						case "contains":
-							this.whereConditions.push(`CONTAINS(${fieldPath}, ${paramName})`);
-							break;
-						case "startsWith":
-							this.whereConditions.push(`STARTSWITH(${fieldPath}, ${paramName})`);
-							break;
-						case "endsWith":
-							this.whereConditions.push(`ENDSWITH(${fieldPath}, ${paramName})`);
-							break;
-					}
-
-					this.parameters.push({ name: paramName, value: val });
-				}
-			} else {
-				// Direct value
-				const paramName = `@param${this.paramCounter++}`;
-				this.whereConditions.push(`${fieldPath} = ${paramName}`);
-				this.parameters.push({ name: paramName, value });
-			}
-		}
 	}
 
 	orderBy(fields: OrderByInput<T>): this {

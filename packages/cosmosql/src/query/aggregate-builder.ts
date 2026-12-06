@@ -1,5 +1,6 @@
 import type { OrderByInput, WhereInput } from "../types";
 import { propertyReference } from "./property-reference";
+import { buildWhereConditions, type QueryParameter } from "./where-clause";
 
 export interface AggregateQuery {
 	sql: string;
@@ -7,14 +8,11 @@ export interface AggregateQuery {
 }
 
 export class AggregateQueryBuilder<T> {
-	private paramCounter = 0;
-
 	/**
 	 * Build COUNT query
 	 */
 	buildCount(options: { where?: WhereInput<T> }): AggregateQuery {
 		const parameters: Array<{ name: string; value: any }> = [];
-		this.paramCounter = 0;
 
 		const whereClause = this.buildWhereClause(options.where, parameters);
 
@@ -37,7 +35,6 @@ export class AggregateQueryBuilder<T> {
 	}): AggregateQuery {
 		const parameters: Array<{ name: string; value: any }> = [];
 		const selections: string[] = [];
-		this.paramCounter = 0;
 
 		// Build aggregation selections
 		if (options._count) {
@@ -107,7 +104,6 @@ export class AggregateQueryBuilder<T> {
 	}): AggregateQuery {
 		const parameters: Array<{ name: string; value: any }> = [];
 		const selections: string[] = [];
-		this.paramCounter = 0;
 
 		// Group by fields (use dot notation for GROUP BY)
 		const byFields = Array.isArray(options.by) ? options.by : [options.by];
@@ -163,68 +159,15 @@ export class AggregateQueryBuilder<T> {
 		return { sql, parameters };
 	}
 
-	/**
-	 * Build WHERE clause from where input (duplicated from QueryBuilder pattern)
-	 */
-	private buildWhereClause(
-		where: WhereInput<T> | undefined,
-		parameters: Array<{ name: string; value: any }>,
-	): string {
-		if (!where || Object.keys(where).length === 0) {
+	private buildWhereClause(where: WhereInput<T> | undefined, parameters: QueryParameter[]): string {
+		if (!where) {
 			return "";
 		}
 
-		const conditions: string[] = [];
-
-		for (const [key, value] of Object.entries(where)) {
-			const fieldPath = propertyReference("c", key);
-
-			if (value === null || value === undefined) {
-				continue;
-			}
-
-			if (typeof value === "object" && !Array.isArray(value) && !(value instanceof Date)) {
-				// Operator object
-				for (const [op, val] of Object.entries(value)) {
-					const paramName = `@param${this.paramCounter++}`;
-
-					switch (op) {
-						case "equals":
-							conditions.push(`${fieldPath} = ${paramName}`);
-							break;
-						case "gt":
-							conditions.push(`${fieldPath} > ${paramName}`);
-							break;
-						case "gte":
-							conditions.push(`${fieldPath} >= ${paramName}`);
-							break;
-						case "lt":
-							conditions.push(`${fieldPath} < ${paramName}`);
-							break;
-						case "lte":
-							conditions.push(`${fieldPath} <= ${paramName}`);
-							break;
-						case "contains":
-							conditions.push(`CONTAINS(${fieldPath}, ${paramName})`);
-							break;
-						case "startsWith":
-							conditions.push(`STARTSWITH(${fieldPath}, ${paramName})`);
-							break;
-						case "endsWith":
-							conditions.push(`ENDSWITH(${fieldPath}, ${paramName})`);
-							break;
-					}
-
-					parameters.push({ name: paramName, value: val });
-				}
-			} else {
-				// Direct value
-				const paramName = `@param${this.paramCounter++}`;
-				conditions.push(`${fieldPath} = ${paramName}`);
-				parameters.push({ name: paramName, value });
-			}
+		const conditions = buildWhereConditions(where, "c", parameters);
+		if (conditions.length === 0) {
+			return "";
 		}
-
-		return conditions.length > 0 ? ` WHERE ${conditions.join(" AND ")}` : "";
+		return ` WHERE ${conditions.join(" AND ")}`;
 	}
 }

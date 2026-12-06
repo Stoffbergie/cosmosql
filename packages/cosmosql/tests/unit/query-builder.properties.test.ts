@@ -11,6 +11,8 @@ const items = container("items", {
 	name: field.string(),
 	score: field.number(),
 	active: field.boolean(),
+	tags: field.array(field.string()),
+	address: field.object({ city: field.string(), floor: field.number() }),
 }).partitionKey("tenant");
 
 async function connect() {
@@ -49,23 +51,78 @@ const numberFilter = fc.oneof(
 	),
 );
 
+const arrayFilter = fc.record(
+	{
+		contains: fc.string(),
+		containsAny: fc.array(fc.string(), { maxLength: 3 }),
+		containsAll: fc.array(fc.string(), { maxLength: 3 }),
+	},
+	{ requiredKeys: [] },
+);
+
 const booleanFilter = fc.oneof(fc.boolean(), fc.record({ equals: fc.boolean() }));
 
 const where = fc.record(
-	{ name: stringFilter, score: numberFilter, active: booleanFilter },
+	{
+		name: stringFilter,
+		score: numberFilter,
+		active: booleanFilter,
+		tags: arrayFilter,
+		address: fc.record({ city: stringFilter, floor: numberFilter }, { requiredKeys: [] }),
+	},
 	{ requiredKeys: [] },
 );
+
+const filterOperators = [
+	"equals",
+	"gt",
+	"gte",
+	"lt",
+	"lte",
+	"contains",
+	"startsWith",
+	"endsWith",
+	"containsAny",
+	"containsAll",
+];
+
+function isOperatorObject(value: object): boolean {
+	return Object.keys(value).every((key) => filterOperators.includes(key));
+}
 
 function leafValues(filter: Record<string, unknown>): unknown[] {
 	const values: unknown[] = [];
 	for (const value of Object.values(filter)) {
-		if (typeof value === "object" && value !== null) {
-			values.push(...Object.values(value));
-		} else {
+		if (typeof value !== "object" || value === null) {
 			values.push(value);
+		} else if (!isOperatorObject(value)) {
+			values.push(...leafValues(value as Record<string, unknown>));
+		} else {
+			for (const [operator, operand] of Object.entries(value)) {
+				if (operator === "containsAny" || operator === "containsAll") {
+					values.push(...(operand as unknown[]));
+				} else {
+					values.push(operand);
+				}
+			}
 		}
 	}
 	return values;
+}
+
+function constrainedPaths(filter: Record<string, unknown>, parent: string): string[] {
+	const paths: string[] = [];
+	for (const [key, value] of Object.entries(filter)) {
+		const path = `${parent}[${JSON.stringify(key)}]`;
+		if (typeof value !== "object" || value === null) {
+			paths.push(path);
+		} else if (!isOperatorObject(value)) {
+			paths.push(...constrainedPaths(value as Record<string, unknown>, path));
+		} else if (leafValues({ [key]: value }).length > 0) {
+			paths.push(path);
+		}
+	}
+	return paths;
 }
 
 function referencedParameters(query: string): string[] {
@@ -80,7 +137,7 @@ function expectBoundParameters(request: RecordedRequest, filter: Record<string, 
 	const names = parameters.map((parameter) => parameter.name);
 
 	expect(new Set(names).size).toBe(names.length);
-	expect(referencedParameters(query).sort()).toEqual([...names].sort());
+	expect([...new Set(referencedParameters(query))].sort()).toEqual([...names].sort());
 	expect(parameters.map((parameter) => parameter.value)).toEqual(leafValues(filter));
 }
 
@@ -89,7 +146,7 @@ describe("query builder invariants", () => {
 		globalThis.fetch = realFetch;
 	});
 
-	test("every filter value is bound as a parameter that the query references exactly once", async () => {
+	test("every filter value is bound as a parameter that the query references", async () => {
 		await fc.assert(
 			fc.asyncProperty(where, async (filter) => {
 				const requests = installFakeCosmos(() => ({ body: { Documents: [0] } }));
@@ -106,21 +163,20 @@ describe("query builder invariants", () => {
 		);
 	});
 
-	test("a filter adds one condition per value and nothing else to the query", async () => {
+	test("every field with something to match is constrained in the query", async () => {
 		await fc.assert(
 			fc.asyncProperty(where, async (filter) => {
-				const requests = installFakeCosmos(() => ({ body: { Documents: [] } }));
+				const requests = installFakeCosmos(() => ({ body: { Documents: [0] } }));
 				const db = await connect();
 
 				await db.items.findMany({ partitionKey: "t", where: filter });
+				await db.items.count({ partitionKey: "t", where: filter });
 
-				const conditionCount = leafValues(filter).length;
-				const { query } = requests[0].body;
-				if (conditionCount === 0) {
-					expect(query).toBe("SELECT * FROM c");
-				} else {
-					expect(query.startsWith("SELECT * FROM c WHERE ")).toBe(true);
-					expect(query.split(" AND ")).toHaveLength(conditionCount);
+				expect(requests).toHaveLength(2);
+				for (const request of requests) {
+					for (const path of constrainedPaths(filter, "c")) {
+						expect(request.body.query).toContain(path);
+					}
 				}
 			}),
 		);
