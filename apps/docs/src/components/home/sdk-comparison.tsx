@@ -69,7 +69,7 @@ export function SdkComparison() {
           <div className="flex flex-col items-start gap-1 border-b border-rule px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <span className="font-mono text-[13px] text-ink">{panel.name}</span>
             <span
-              className={`font-mono text-[11.5px] ${panel.isPreferred ? "text-ink-2" : "text-signal"}`}
+              className={`font-mono text-[11.5px] ${panel.isPreferred ? "text-ink-2" : "text-signal-ink"}`}
             >
               {panel.verdict}
             </span>
