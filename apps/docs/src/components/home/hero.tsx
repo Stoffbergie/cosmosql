@@ -86,7 +86,7 @@ export function Hero() {
             <div className="flex flex-wrap gap-3">
               <Link
                 href={QUICKSTART_URL}
-                className="group inline-flex h-11 items-center gap-3 bg-ink px-5 font-mono text-[13px] text-paper transition-colors hover:bg-signal-ink"
+                className="group inline-flex h-11 items-center gap-3 bg-ink px-5 font-mono text-[13px] text-paper transition-colors hover:bg-signal-ink active:bg-signal-ink"
               >
                 Read the quickstart
                 <span
@@ -98,7 +98,7 @@ export function Hero() {
               </Link>
               <a
                 href={GITHUB_URL}
-                className="inline-flex h-11 items-center border border-rule-strong px-5 font-mono text-[13px] text-ink transition-colors hover:border-ink"
+                className="inline-flex h-11 items-center border border-rule-strong px-5 font-mono text-[13px] text-ink transition-colors hover:border-ink active:border-ink"
               >
                 View on GitHub
               </a>

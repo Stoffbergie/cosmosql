@@ -41,7 +41,7 @@ export function SiteHeader({ version }: SiteHeaderProps) {
             <Link
               key={link.label}
               href={link.href}
-              className="px-3 py-1.5 text-[14px] text-ink-2 transition-colors hover:text-ink"
+              className="px-3 py-1.5 text-[14px] text-ink-2 transition-colors hover:text-ink active:text-ink"
             >
               {link.label}
             </Link>
@@ -52,7 +52,7 @@ export function SiteHeader({ version }: SiteHeaderProps) {
           <SearchButton />
           <a
             href={GITHUB_URL}
-            className="flex size-8 items-center justify-center text-ink-2 transition-colors hover:text-ink"
+            className="flex size-8 items-center justify-center text-ink-2 transition-colors hover:text-ink active:text-ink"
             aria-label="CosmosQL on GitHub"
           >
             <GitHubIcon />
@@ -71,7 +71,7 @@ function SearchButton() {
     <button
       type="button"
       onClick={() => setOpenSearch(true)}
-      className="flex h-8 items-center gap-3 border border-rule px-2.5 text-[13px] text-ink-3 transition-colors hover:border-rule-strong hover:text-ink"
+      className="flex h-8 items-center gap-3 border border-rule px-2.5 text-[13px] text-ink-3 transition-colors hover:border-rule-strong active:border-rule-strong hover:text-ink active:text-ink"
     >
       <span>Search</span>
       <kbd className="hidden font-mono text-[11px] sm:inline">⌘K</kbd>
@@ -94,7 +94,7 @@ function ThemeSwitch() {
     <button
       type="button"
       onClick={() => setTheme(nextTheme)}
-      className="flex size-8 items-center justify-center text-ink-2 transition-colors hover:text-ink"
+      className="flex size-8 items-center justify-center text-ink-2 transition-colors hover:text-ink active:text-ink"
       aria-label={`Switch to ${nextTheme} theme`}
     >
       <svg

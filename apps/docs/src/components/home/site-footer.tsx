@@ -53,7 +53,7 @@ export function SiteFooter() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-ink-2 transition-colors hover:text-ink"
+                      className="text-ink-2 transition-colors hover:text-ink active:text-ink"
                     >
                       {link.label}
                     </Link>
