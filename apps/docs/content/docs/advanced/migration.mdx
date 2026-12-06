@@ -271,7 +271,7 @@ try {
   await db.users.create({ data: user });
 } catch (error) {
   if (error instanceof CosmosError) {
-    switch (error.code) {
+    switch (error.statusCode) {
       case 409: // Conflict
       case 429: // Rate limited
       // Type-safe error handling
