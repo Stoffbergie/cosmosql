@@ -11,9 +11,8 @@ export async function GET(
 ) {
   const { slug } = await params;
   // Remove "image.png" from the end if present
-  const pageSlug = slug[slug.length - 1] === "image.png" 
-    ? slug.slice(0, -1) 
-    : slug;
+  const pageSlug =
+    slug[slug.length - 1] === "image.png" ? slug.slice(0, -1) : slug;
   const page = source.getPage(pageSlug);
   if (!page) notFound();
 

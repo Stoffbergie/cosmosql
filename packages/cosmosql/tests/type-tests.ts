@@ -16,31 +16,31 @@
 
 // Import the necessary types and functions
 import { ContainerClient } from "../src/client/container-client";
+import {
+	defineMigration,
+	type MigrationContext,
+	type MigrationDefinition,
+	type MigrationPlan,
+	type MigrationResult,
+	type MigrationStatus,
+} from "../src/migrations";
 import { container, field } from "../src/schema";
 import type { InferSchema } from "../src/types";
 import type {
-	BulkUpdateOptions,
-	BulkUpdateResult,
 	BulkDeleteOptions,
 	BulkDeleteResult,
-	BulkProgressStats,
 	BulkError,
+	BulkProgressStats,
+	BulkUpdateOptions,
+	BulkUpdateResult,
 } from "../src/types/bulk-operations";
-import {
-	defineMigration,
-	type MigrationDefinition,
-	type MigrationContext,
-	type MigrationStatus,
-	type MigrationPlan,
-	type MigrationResult,
-} from "../src/migrations";
 import type {
+	ContainerHealthCheck,
+	DatabaseHealthReport,
 	DatabaseInfo,
 	DetailedDatabaseInfo,
-	DatabaseHealthReport,
-	ContainerHealthCheck,
-	SchemaDiff,
 	PruneContainersResult,
+	SchemaDiff,
 } from "../src/types/management";
 
 // =============================================================================

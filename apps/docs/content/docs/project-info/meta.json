@@ -1,11 +1,5 @@
 {
   "title": "Project Info",
   "icon": "Info",
-  "pages": [
-    "faq",
-    "limitations",
-    "migrating-from-azure-sdk",
-    "contributing"
-  ]
+  "pages": ["faq", "limitations", "migrating-from-azure-sdk", "contributing"]
 }
-

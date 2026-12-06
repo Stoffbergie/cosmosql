@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { ManagementOperations } from "../../src/operations/management";
 import type { CosmosClient } from "../../src/client/cosmos-client";
+import { ManagementOperations } from "../../src/operations/management";
 
 function createMockClient() {
 	return {
@@ -107,9 +107,9 @@ describe("ManagementOperations", () => {
 
 	describe("deleteContainers", () => {
 		test("should require confirmation", async () => {
-			await expect(
-				managementOps.deleteContainers(["test"], { confirm: false }),
-			).rejects.toThrow("Must set confirm: true");
+			await expect(managementOps.deleteContainers(["test"], { confirm: false })).rejects.toThrow(
+				"Must set confirm: true",
+			);
 		});
 
 		test("should delete containers with confirmation", async () => {
@@ -249,4 +249,3 @@ describe("ManagementOperations", () => {
 		});
 	});
 });
-

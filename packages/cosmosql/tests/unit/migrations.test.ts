@@ -1,9 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { defineMigration } from "../../src/migrations";
-import { MigrationPlanner } from "../../src/migrations/planner";
-import { MigrationTracker } from "../../src/migrations/storage";
-import { MigrationRunner } from "../../src/migrations/runner";
 import { MigrationClient } from "../../src/migrations/client";
+import { MigrationPlanner } from "../../src/migrations/planner";
 import type { MigrationDefinition } from "../../src/migrations/types";
 
 describe("defineMigration", () => {
@@ -237,4 +235,3 @@ describe("MigrationClient", () => {
 		);
 	});
 });
-

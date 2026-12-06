@@ -6,8 +6,8 @@
  * Tests query and find operations.
  */
 
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CosmosClient as AzureCosmosClient } from "@azure/cosmos";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createClient } from "../../src";
 import { container, field } from "../../src/schema";
 

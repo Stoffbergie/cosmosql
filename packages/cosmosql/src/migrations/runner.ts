@@ -1,5 +1,5 @@
 import type { BulkProgressStats } from "../types/bulk-operations";
-import { MigrationTracker } from "./storage";
+import type { MigrationTracker } from "./storage";
 import type {
 	MigrationApplyOptions,
 	MigrationContext,

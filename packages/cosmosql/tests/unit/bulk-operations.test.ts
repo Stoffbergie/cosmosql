@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { BulkUpdateOperations } from "../../src/operations/bulk-update";
-import { BulkDeleteOperations } from "../../src/operations/bulk-delete";
 import type { CosmosClient } from "../../src/client/cosmos-client";
+import { BulkDeleteOperations } from "../../src/operations/bulk-delete";
+import { BulkUpdateOperations } from "../../src/operations/bulk-update";
 import { ContainerSchema } from "../../src/schema/container";
 import { field } from "../../src/schema/field";
 
@@ -189,4 +189,3 @@ describe("BulkDeleteOperations", () => {
 		expect(result.performance.durationMs).toBeGreaterThanOrEqual(0);
 	});
 });
-
