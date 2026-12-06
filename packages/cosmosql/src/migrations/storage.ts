@@ -58,7 +58,7 @@ export class MigrationTracker {
 				durationMs: doc.durationMs,
 				checksum: doc.checksum,
 			}));
-		} catch (error) {
+		} catch {
 			// If container doesn't exist yet or query fails, return empty array
 			return [];
 		}

@@ -51,7 +51,9 @@ describe("Migrations Integration Tests", () => {
 
 	beforeAll(async () => {
 		if (!process.env.COSMOS_CONNECTION_STRING) {
-			throw new Error("COSMOS_CONNECTION_STRING environment variable is required for integration tests");
+			throw new Error(
+				"COSMOS_CONNECTION_STRING environment variable is required for integration tests",
+			);
 		}
 
 		db = await createClient({
@@ -125,6 +127,4 @@ describe("Migrations Integration Tests", () => {
 		expect((await db.testContainer.findUnique({ where })).status).toBeUndefined();
 		expect((await db.migrations.status()).current).toBeNull();
 	});
-
 });
-

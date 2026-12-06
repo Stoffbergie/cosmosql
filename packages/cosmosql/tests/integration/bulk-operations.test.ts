@@ -11,10 +11,12 @@ const users = container("bulk-users", {
 	age: field.number().optional(),
 	status: field.string().optional(),
 	isActive: field.boolean().optional(),
-	metadata: field.object({
-		lastLogin: field.date().optional(),
-		loginCount: field.number().optional(),
-	}).optional(),
+	metadata: field
+		.object({
+			lastLogin: field.date().optional(),
+			loginCount: field.number().optional(),
+		})
+		.optional(),
 }).partitionKey("email");
 
 const posts = container("bulk-posts", {
@@ -31,7 +33,9 @@ describe("Bulk Operations Integration Tests", () => {
 
 	beforeAll(async () => {
 		if (!process.env.COSMOS_CONNECTION_STRING) {
-			throw new Error("COSMOS_CONNECTION_STRING environment variable is required for integration tests");
+			throw new Error(
+				"COSMOS_CONNECTION_STRING environment variable is required for integration tests",
+			);
 		}
 
 		db = await createClient({
@@ -124,4 +128,3 @@ describe("Bulk Operations Integration Tests", () => {
 		expect(result.success).toBe(true);
 	}, 30000);
 });
-

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { CosmosError } from "../../src/errors/cosmos-error";
 import {
 	chunkArray,
 	getPartitionKeyValue,
@@ -7,7 +8,6 @@ import {
 	retryOperation,
 	sleep,
 } from "../../src/operations/batch-processor";
-import { CosmosError } from "../../src/errors/cosmos-error";
 
 describe("Batch Processor Utilities", () => {
 	describe("chunkArray", () => {
@@ -42,7 +42,11 @@ describe("Batch Processor Utilities", () => {
 
 	describe("processBatchesWithConcurrency", () => {
 		test("should process all batches", async () => {
-			const batches = [[1, 2], [3, 4], [5, 6]];
+			const batches = [
+				[1, 2],
+				[3, 4],
+				[5, 6],
+			];
 			const processed: number[] = [];
 
 			await processBatchesWithConcurrency(batches, 2, async (batch) => {
@@ -155,7 +159,9 @@ describe("Batch Processor Utilities", () => {
 			expect(isRetriableError(new CosmosError(429, "TooManyRequests", "Rate limited"))).toBe(true);
 			expect(isRetriableError(new CosmosError(449, "RetryWith", "Retry"))).toBe(true);
 			expect(isRetriableError(new CosmosError(500, "InternalServerError", "Error"))).toBe(true);
-			expect(isRetriableError(new CosmosError(503, "ServiceUnavailable", "Unavailable"))).toBe(true);
+			expect(isRetriableError(new CosmosError(503, "ServiceUnavailable", "Unavailable"))).toBe(
+				true,
+			);
 		});
 
 		test("should identify non-retriable status codes", () => {
@@ -217,4 +223,3 @@ describe("Batch Processor Utilities", () => {
 		});
 	});
 });
-

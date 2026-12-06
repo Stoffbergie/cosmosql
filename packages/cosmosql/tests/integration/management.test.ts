@@ -95,4 +95,3 @@ describe("Management Integration Tests", () => {
 		expect(typeof diff.requiresAction).toBe("boolean");
 	}, 30000);
 });
-

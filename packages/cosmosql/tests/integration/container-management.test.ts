@@ -6,8 +6,8 @@
  * Tests container and database management operations.
  */
 
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { CosmosClient as AzureCosmosClient } from "@azure/cosmos";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createClient } from "../../src";
 import { CosmosClient } from "../../src/client/cosmos-client";
 import { container, field } from "../../src/schema";

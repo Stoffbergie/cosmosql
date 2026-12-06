@@ -11,32 +11,6 @@ import { ManagementOperations } from "./operations/management";
 import type { ContainerSchema, IndexingPolicy } from "./schema/container";
 
 export { CosmosError, isCosmosError } from "./errors/cosmos-error";
-export { container, type IndexingPolicy } from "./schema/container";
-export { field } from "./schema/field";
-export type { ContainerMode };
-
-export type { FindManyResult } from "./operations/find";
-export type {
-	AggregateOperations,
-	CreateInput,
-	InferSchema,
-	OrderByInput,
-	SelectInput,
-	SelectResult,
-	UpdateInput,
-	WhereInput,
-} from "./types";
-
-// Bulk operations exports
-export type {
-	BulkDeleteOptions,
-	BulkDeleteResult,
-	BulkError,
-	BulkProgressStats,
-	BulkUpdateOptions,
-	BulkUpdateResult,
-} from "./types/bulk-operations";
-
 // Migration exports
 export { defineMigration } from "./migrations";
 export type {
@@ -52,7 +26,28 @@ export type {
 	ProgressTracker,
 	RollbackOptions,
 } from "./migrations/types";
-
+export type { FindManyResult } from "./operations/find";
+export { container, type IndexingPolicy } from "./schema/container";
+export { field } from "./schema/field";
+export type {
+	AggregateOperations,
+	CreateInput,
+	InferSchema,
+	OrderByInput,
+	SelectInput,
+	SelectResult,
+	UpdateInput,
+	WhereInput,
+} from "./types";
+// Bulk operations exports
+export type {
+	BulkDeleteOptions,
+	BulkDeleteResult,
+	BulkError,
+	BulkProgressStats,
+	BulkUpdateOptions,
+	BulkUpdateResult,
+} from "./types/bulk-operations";
 // Management exports
 export type {
 	ContainerDiff,
@@ -70,6 +65,7 @@ export type {
 	PruneContainersResult,
 	SchemaDiff,
 } from "./types/management";
+export type { ContainerMode };
 
 export function createClient(config: CosmosClientConfig & { migrations?: MigrationDefinition[] }) {
 	const client = new CosmosClient(config);

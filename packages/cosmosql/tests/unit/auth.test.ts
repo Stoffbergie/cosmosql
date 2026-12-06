@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
 import { createHmac } from "node:crypto";
+import { describe, expect, test } from "vitest";
 import { CosmosAuth } from "../../src/client/auth";
 
 describe("CosmosAuth", () => {

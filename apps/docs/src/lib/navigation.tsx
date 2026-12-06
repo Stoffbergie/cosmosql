@@ -1,26 +1,29 @@
-import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { source } from "./source";
 import type { InferPageType } from "fumadocs-core/source";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { source } from "./source";
 
 export function AllPagesNavigation() {
   const pages = source.getPages();
-  
+
   // Group pages by their first slug (section)
-  const sections = new Map<string, Array<{ title: string; url: string; slugs: string[] }>>();
-  
+  const sections = new Map<
+    string,
+    Array<{ title: string; url: string; slugs: string[] }>
+  >();
+
   for (const page of pages) {
     const section = page.slugs[0] || "root";
     if (!sections.has(section)) {
       sections.set(section, []);
     }
-    sections.get(section)!.push({
+    sections.get(section)?.push({
       title: page.data.title,
       url: `/docs/${page.slugs.join("/")}`,
       slugs: page.slugs,
     });
   }
-  
+
   // Sort sections and pages
   const sortedSections = Array.from(sections.entries()).sort((a, b) => {
     // Put index first, then alphabetical
@@ -28,7 +31,7 @@ export function AllPagesNavigation() {
     if (b[0] === "index") return 1;
     return a[0].localeCompare(b[0]);
   });
-  
+
   return (
     <nav className="mt-16 pt-8 border-t border-border">
       <div className="mb-6 flex items-center justify-between">
@@ -47,16 +50,18 @@ export function AllPagesNavigation() {
               {section === "index" ? "Home" : section.replace(/-/g, " ")}
             </h3>
             <ul className="space-y-1">
-              {pages.sort((a, b) => a.title.localeCompare(b.title)).map((page) => (
-                <li key={page.url}>
-                  <Link
-                    href={page.url}
-                    className="text-sm text-muted-foreground hover:text-foreground hover:underline transition-colors"
-                  >
-                    {page.title}
-                  </Link>
-                </li>
-              ))}
+              {pages
+                .sort((a, b) => a.title.localeCompare(b.title))
+                .map((page) => (
+                  <li key={page.url}>
+                    <Link
+                      href={page.url}
+                      className="text-sm text-muted-foreground hover:text-foreground hover:underline transition-colors"
+                    >
+                      {page.title}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
         ))}
@@ -71,16 +76,16 @@ export function AllPagesNavigation() {
  */
 function getOrderedPages(): Array<InferPageType<typeof source>> {
   const pages = source.getPages();
-  
+
   // Sort pages by their slug path to maintain order
   return [...pages].sort((a, b) => {
     const aPath = a.slugs.join("/") || "index";
     const bPath = b.slugs.join("/") || "index";
-    
+
     // Index page always first
     if (aPath === "index") return -1;
     if (bPath === "index") return 1;
-    
+
     // Compare paths lexicographically
     // This respects directory structure and meta.json ordering within directories
     return aPath.localeCompare(bPath);
@@ -91,23 +96,26 @@ function getOrderedPages(): Array<InferPageType<typeof source>> {
  * Finds the previous and next pages for navigation
  */
 export function getPreviousNextPages(
-  currentPage: InferPageType<typeof source>
+  currentPage: InferPageType<typeof source>,
 ): {
   previous: InferPageType<typeof source> | null;
   next: InferPageType<typeof source> | null;
 } {
   const orderedPages = getOrderedPages();
   const currentIndex = orderedPages.findIndex(
-    (page) => page.slugs.join("/") === currentPage.slugs.join("/")
+    (page) => page.slugs.join("/") === currentPage.slugs.join("/"),
   );
-  
+
   if (currentIndex === -1) {
     return { previous: null, next: null };
   }
-  
+
   return {
     previous: currentIndex > 0 ? orderedPages[currentIndex - 1] : null,
-    next: currentIndex < orderedPages.length - 1 ? orderedPages[currentIndex + 1] : null,
+    next:
+      currentIndex < orderedPages.length - 1
+        ? orderedPages[currentIndex + 1]
+        : null,
   };
 }
 
@@ -120,11 +128,11 @@ export function PreviousNextNavigation({
   currentPage: InferPageType<typeof source>;
 }) {
   const { previous, next } = getPreviousNextPages(currentPage);
-  
+
   if (!previous && !next) {
     return null;
   }
-  
+
   return (
     <nav className="mt-16 pt-8 border-t border-border">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -151,7 +159,7 @@ export function PreviousNextNavigation({
         ) : (
           <div />
         )}
-        
+
         {next ? (
           <Link
             href={`/docs/${next.slugs.join("/")}`}
@@ -180,7 +188,7 @@ export function PreviousNextNavigation({
 
 export function SimplePageMap() {
   const pages = source.getPages();
-  
+
   return (
     <div className="mt-16 pt-8 border-t border-border">
       <h2 className="text-xl font-semibold mb-4">Site Map</h2>

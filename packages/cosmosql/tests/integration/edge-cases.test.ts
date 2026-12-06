@@ -6,8 +6,8 @@
  * Tests edge cases and limitations.
  */
 
-import { beforeAll, describe, expect, test } from "vitest";
 import { CosmosClient as AzureCosmosClient } from "@azure/cosmos";
+import { beforeAll, describe, expect, test } from "vitest";
 import { createClient } from "../../src";
 import { container, field } from "../../src/schema";
 

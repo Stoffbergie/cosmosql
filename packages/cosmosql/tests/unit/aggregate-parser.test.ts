@@ -130,9 +130,7 @@ describe("AggregateResultParser", () => {
 	});
 
 	test("parses group by with multiple fields", () => {
-		const rawResults = [
-			{ region: "US", category: "electronics", _count: 100 },
-		];
+		const rawResults = [{ region: "US", category: "electronics", _count: 100 }];
 		const options = {
 			by: ["region", "category"] as const,
 			_count: true as const,
@@ -159,4 +157,3 @@ describe("AggregateResultParser", () => {
 		expect(result).toHaveLength(0);
 	});
 });
-
