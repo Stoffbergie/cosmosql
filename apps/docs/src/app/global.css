@@ -131,7 +131,6 @@ figure.shiki {
   padding-right: 1.25rem;
   text-align: right;
   color: var(--color-ink-3);
-  opacity: 0.55;
   user-select: none;
 }
 
