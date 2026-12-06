@@ -121,10 +121,13 @@ function constrainedPaths(filter: Record<string, unknown>, parent: string): stri
 			paths.push(path);
 		} else if (!isOperatorObject(value)) {
 			paths.push(...constrainedPaths(value as Record<string, unknown>, path));
-		} else if (leafValues({ [key]: value }).length > 0) {
-			paths.push(path);
-		} else if (Array.isArray((value as { containsAny?: unknown[] }).containsAny)) {
-			paths.push("false");
+		} else {
+			if (leafValues({ [key]: value }).length > 0) {
+				paths.push(path);
+			}
+			if ((value as { containsAny?: unknown[] }).containsAny?.length === 0) {
+				paths.push("false");
+			}
 		}
 	}
 	return paths;
