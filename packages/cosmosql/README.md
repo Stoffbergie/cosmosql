@@ -232,7 +232,7 @@ Measure the request charge for your workload rather than assuming a fixed query 
 **CosmosQL requires an explicit opt-in for cross-partition queries.**
 
 ### Bundle Size
-- **CosmosQL**: 43.6 kB packed
+- **CosmosQL**: about 107 kB packed, with no runtime dependencies
 - **Azure SDK**: ~2-3 MB with all dependencies
 
 ### Runtime Performance
