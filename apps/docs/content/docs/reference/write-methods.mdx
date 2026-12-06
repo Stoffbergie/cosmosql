@@ -139,51 +139,66 @@ await db.users.deleteMany({
 For single-document operations (`update`, `delete`, `upsert`):
 
 ```typescript
-where: {
-  id: 'user_123',
-  email: 'john@example.com' // Partition key required
-}
+await db.users.delete({
+  where: {
+    id: 'user_123',
+    email: 'john@example.com' // Partition key required
+  }
+});
 ```
 
 For multi-document operations (`updateMany`, `deleteMany`):
 
 ```typescript
-where: {
-  isActive: false,
-  createdAt: { lt: new Date('2023-01-01') }
-}
+await db.users.deleteMany({
+  partitionKey: 'tenant-1',
+  where: {
+    isActive: false,
+    createdAt: { lt: new Date('2023-01-01') }
+  }
+});
 ```
 
 ### `data` - Update data
 
 ```typescript
-data: {
-  // Direct field updates
-  name: 'New Name',
-  age: 31,
-  
-  // Dynamic updates (using function)
-  views: (doc) => doc.views + 1,
-  
-  // Nested object updates
-  profile: {
-    name: 'John',
-    avatar: 'url'
+await db.users.update({
+  where: { id: 'user_123', email: 'john@example.com' },
+  data: {
+    // Direct field updates
+    name: 'New Name',
+    age: 31,
+
+    // Nested object updates
+    profile: {
+      name: 'John',
+      avatar: 'url'
+    }
   }
-}
+});
+
+// Dynamic updates (using function, updateMany only)
+await db.users.updateMany({
+  partitionKey: 'john@example.com',
+  where: { isActive: true },
+  data: (doc) => ({ views: doc.views + 1 })
+});
 ```
 
 ### `partitionKey` - Scope to partition
 
 ```typescript
-partitionKey: 'john@example.com'        // Single value
-partitionKey: ['tenant_1', 'org_a']      // Composite partition key (array)
+await db.users.deleteMany({ partitionKey: 'john@example.com', where: { isActive: false } });   // Single value
+await db.users.deleteMany({ partitionKey: ['tenant_1', 'org_a'], where: { isActive: false } }); // Composite partition key (array)
 ```
 
 ### `enableCrossPartitionQuery` - Allow cross-partition operations
 
 ```typescript
-enableCrossPartitionQuery: true // Must explicitly opt-in for multi-document operations
+await db.users.deleteMany({
+  enableCrossPartitionQuery: true, // Must explicitly opt-in for multi-document operations
+  where: { status: 'deleted' }
+});
 ```
 
 See [Creating Documents](/docs/guides/creating-documents), [Updating Documents](/docs/guides/updating-documents), and [Deleting Documents](/docs/guides/deleting-documents) for detailed guides.

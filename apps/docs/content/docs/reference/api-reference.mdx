@@ -103,28 +103,23 @@ const posts = container('posts', {
 **Indexing Policy Options:**
 
 ```typescript
-indexing: {
-  automatic: boolean;              // Enable automatic indexing
-  includedPaths?: Array<{          // Paths to index
-    path: string;                  // Path pattern (e.g., '/title/?')
-    indexes?: Array<{
-      kind: 'Range' | 'Hash';      // Index kind
-      precision?: number;           // Precision for range indexes
-      dataType: 'String' | 'Number' // Data type
-    }>
+interface IndexingPolicy {
+  automatic?: boolean;                 // Enable automatic indexing
+  includedPaths?: Array<{              // Paths to index
+    path: string;                      // Path pattern (e.g., '/title/?')
   }>;
-  excludedPaths?: Array<{          // Paths to exclude from indexing
+  excludedPaths?: Array<{              // Paths to exclude from indexing
     path: string;
   }>;
-  compositeIndexes?: Array<        // Composite indexes for multi-field sorting
+  compositeIndexes?: Array<            // Composite indexes for multi-field sorting
     Array<{
       path: string;
-      order: 'ascending' | 'descending';
+      order?: 'ascending' | 'descending';
     }>
   >;
-  spatialIndexes?: Array<{         // Spatial indexes (advanced)
+  spatialIndexes?: Array<{             // Spatial indexes (advanced)
     path: string;
-    types: Array<'Point' | 'LineString' | 'Polygon' | 'MultiPolygon'>;
+    types: string[];                   // e.g. 'Point', 'LineString', 'Polygon', 'MultiPolygon'
   }>;
 }
 ```
@@ -389,81 +384,103 @@ See [Aggregations Guide](/docs/guide/aggregations) for complete documentation.
 #### String Operators
 
 ```typescript
-where: {
-  name: { contains: 'John' },      // CONTAINS(c.name, 'John')
-  email: { startsWith: 'user' },   // STARTSWITH(c.email, 'user')
-  bio: { endsWith: 'developer' }    // ENDSWITH(c.bio, 'developer')
-}
+await db.users.findMany({
+  where: {
+    name: { contains: 'John' },      // CONTAINS(c.name, 'John')
+    email: { startsWith: 'user' },   // STARTSWITH(c.email, 'user')
+    bio: { endsWith: 'developer' }    // ENDSWITH(c.bio, 'developer')
+  }
+});
 ```
 
 #### Number Operators
 
 ```typescript
-where: {
-  age: { gt: 21 },     // c.age > 21 (greater than)
-  score: { gte: 85 },  // c.score >= 85 (greater than or equal)
-  rating: { lt: 5 },   // c.rating < 5 (less than)
-  count: { lte: 100 },  // c.count <= 100 (less than or equal)
-  // Multiple conditions (range)
-  age: { gte: 18, lte: 65 }  // 18 <= c.age <= 65
-}
+await db.users.findMany({
+  where: {
+    age: { gt: 21 },     // c.age > 21 (greater than)
+    score: { gte: 85 },  // c.score >= 85 (greater than or equal)
+    rating: { lt: 5 },   // c.rating < 5 (less than)
+    count: { lte: 100 }  // c.count <= 100 (less than or equal)
+  }
+});
+
+// Multiple conditions (range)
+await db.users.findMany({
+  where: {
+    age: { gte: 18, lte: 65 }  // 18 <= c.age <= 65
+  }
+});
 ```
 
 #### Array Operators
 
 ```typescript
-where: {
-  tags: { contains: 'javascript' },              // CONTAINS(c.tags, 'javascript')
-  skills: { containsAny: ['react', 'node'] },    // Any element matches (planned)
-  permissions: { containsAll: ['read', 'write'] } // All elements must match (planned)
-}
+await db.users.findMany({
+  where: {
+    tags: { contains: 'javascript' },              // CONTAINS(c.tags, 'javascript')
+    skills: { containsAny: ['react', 'node'] },    // Any element matches
+    permissions: { containsAll: ['read', 'write'] } // All elements must match
+  }
+});
 ```
-
-**Note:** `containsAny` and `containsAll` are planned features. Currently, use `contains` for single element checks or raw SQL queries for complex array operations.
 
 #### Boolean Operators
 
 ```typescript
-where: {
-  isActive: true,           // Exact match
-  isActive: { equals: true }, // Explicit equals (same as above)
-  isVerified: false
-}
+await db.users.findMany({
+  where: {
+    isActive: true,           // Exact match
+    isVerified: false
+  }
+});
+
+await db.users.findMany({
+  where: {
+    isActive: { equals: true } // Explicit equals (same as above)
+  }
+});
 ```
 
 #### Date Operators
 
 ```typescript
-where: {
-  createdAt: { gte: new Date('2024-01-01') },  // Greater than or equal
-  publishedAt: { lt: new Date() },              // Less than
-  lastLoginAt: { lte: new Date() }              // Less than or equal
-}
+await db.users.findMany({
+  where: {
+    createdAt: { gte: new Date('2024-01-01') },  // Greater than or equal
+    publishedAt: { lt: new Date() },              // Less than
+    lastLoginAt: { lte: new Date() }              // Less than or equal
+  }
+});
 ```
 
 #### Nested Object Queries
 
 ```typescript
-where: {
-  profile: {
-    settings: {
-      theme: 'dark',
-      notifications: true
+await db.users.findMany({
+  where: {
+    profile: {
+      settings: {
+        theme: 'dark',
+        notifications: true
+      }
     }
   }
-}
+});
 ```
 
 #### Combining Operators
 
 ```typescript
-where: {
-  // Multiple conditions (AND logic)
-  isActive: true,
-  age: { gte: 18, lte: 65 },
-  name: { startsWith: 'John' },
-  tags: { contains: 'developer' }
-}
+await db.users.findMany({
+  where: {
+    // Multiple conditions (AND logic)
+    isActive: true,
+    age: { gte: 18, lte: 65 },
+    name: { startsWith: 'John' },
+    tags: { contains: 'developer' }
+  }
+});
 ```
 
 ### Query Options
@@ -471,73 +488,85 @@ where: {
 **`where`** - Filter conditions
 
 ```typescript
-where: {
-  // Exact match
-  isActive: true,
-  
-  // Comparisons
-  age: { gte: 18, lte: 65 },
-  
-  // String operations
-  name: { startsWith: 'John' },
-  bio: { contains: 'developer' },
-  
-  // Array operations
-  tags: { contains: 'javascript' },
-  
-  // Nested objects
-  profile: {
-    settings: { theme: 'dark' }
+await db.users.findMany({
+  where: {
+    // Exact match
+    isActive: true,
+
+    // Comparisons
+    age: { gte: 18, lte: 65 },
+
+    // String operations
+    name: { startsWith: 'John' },
+    bio: { contains: 'developer' },
+
+    // Array operations
+    tags: { contains: 'javascript' },
+
+    // Nested objects
+    profile: {
+      settings: { theme: 'dark' }
+    }
   }
-}
+});
 ```
 
 **`select`** - Choose fields to return
 
 ```typescript
-select: {
-  id: true,
-  name: true,
-  email: true,
-  profile: {
-    website: true
+await db.users.findMany({
+  select: {
+    id: true,
+    name: true,
+    email: true,
+    profile: {
+      website: true
+    }
   }
-}
-// Returns only selected fields
+  // Returns only selected fields
+});
 ```
 
 **`orderBy`** - Sort results
 
 ```typescript
-orderBy: {
-  age: 'desc',      // Sort by age descending
-  name: 'asc'       // Then by name ascending
-}
+await db.users.findMany({
+  orderBy: {
+    age: 'desc',      // Sort by age descending
+    name: 'asc'       // Then by name ascending
+  }
+});
 ```
 
 **`take`** - Limit results (maximum number)
 
 ```typescript
-take: 10 // Return maximum 10 documents
+await db.users.findMany({
+  take: 10 // Return maximum 10 documents
+});
 ```
 
 **`skip`** - Offset results
 
 ```typescript
-skip: 20 // Skip first 20 documents (for pagination)
+await db.users.findMany({
+  skip: 20 // Skip first 20 documents (for pagination)
+});
 ```
 
 **`partitionKey`** - Scope query to partition
 
 ```typescript
-partitionKey: 'john@example.com'        // Single value
-partitionKey: ['tenant_1', 'org_a']      // Composite partition key (array)
+await db.users.findMany({ partitionKey: 'john@example.com' });   // Single value
+await db.users.findMany({ partitionKey: ['tenant_1', 'org_a'] }); // Composite partition key (array)
 ```
 
 **`enableCrossPartitionQuery`** - Allow expensive cross-partition queries
 
 ```typescript
-enableCrossPartitionQuery: true // Must explicitly opt-in
+await db.users.findMany({
+  enableCrossPartitionQuery: true // Must explicitly opt-in
+});
 ```
 
 ### Client Configuration
@@ -588,11 +617,15 @@ const db = await createClient({
 **Retry Options:**
 
 ```typescript
-retryOptions: {
-  maxRetries?: number;    // Default: 3
-  initialDelay?: number;  // Default: 100ms
-  maxDelay?: number;      // Default: 5000ms
-}
+const client = createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
+  database: 'myapp',
+  retryOptions: {
+    maxRetries: 3,       // Default: 3
+    initialDelay: 100,   // Default: 100ms
+    maxDelay: 5000       // Default: 5000ms
+  }
+});
 ```
 
 **Note**: Client creation is async. It validates and optionally creates containers based on the `mode` parameter. See [Getting Started Guide](/docs/getting-started/quickstart) for detailed mode documentation.
@@ -600,12 +633,15 @@ retryOptions: {
 **Container Registration:**
 
 ```typescript
-.withContainers({
+const db = await createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
+  database: 'myapp'
+}).withContainers({
   users,
   posts,
   comments
   // Add all your container schemas here
-})
+});
 ```
 
 ### Database Operations

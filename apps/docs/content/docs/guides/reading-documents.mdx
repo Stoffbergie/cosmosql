@@ -193,11 +193,11 @@ await db.users.findMany({
     isActive: true,
     
     // Number comparisons
-    age: { gt: 21 },        // Greater than
+    age: { gte: 18, lte: 65 }, // Range
+    followers: { gt: 21 },  // Greater than
     score: { gte: 85 },     // Greater than or equal
     rating: { lt: 5 },      // Less than
     count: { lte: 100 },    // Less than or equal
-    age: { gte: 18, lte: 65 }, // Range
     
     // String operations
     name: { startsWith: 'John' },    // STARTSWITH(c.name, 'John')
@@ -206,8 +206,8 @@ await db.users.findMany({
     
     // Array operations
     tags: { contains: 'premium' },                    // CONTAINS array element
-    // Note: containsAny and containsAll are planned features
-    // For now, use contains for single checks or raw SQL for complex operations
+    skills: { containsAny: ['react', 'node'] },       // Any element matches
+    permissions: { containsAll: ['read', 'write'] },  // All elements must match
     
     // Date comparisons
     createdAt: { gte: new Date('2024-01-01') },

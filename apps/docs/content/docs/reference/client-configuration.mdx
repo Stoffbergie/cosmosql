@@ -51,11 +51,15 @@ const db = await createClient({
 ## Retry Options
 
 ```typescript
-retryOptions: {
-  maxRetries?: number;    // Default: 3
-  initialDelay?: number;  // Default: 100ms
-  maxDelay?: number;      // Default: 5000ms
-}
+const client = createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
+  database: 'myapp',
+  retryOptions: {
+    maxRetries: 3,       // Default: 3
+    initialDelay: 100,   // Default: 100ms
+    maxDelay: 5000       // Default: 5000ms
+  }
+});
 ```
 
 **Note**: Client creation is async. It validates and optionally creates containers based on the `mode` parameter. See [Getting Started](/docs/getting-started/quickstart) for detailed mode documentation.
@@ -63,12 +67,15 @@ retryOptions: {
 ## Container Registration
 
 ```typescript
-.withContainers({
+const db = await createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
+  database: 'myapp'
+}).withContainers({
   users,
   posts,
   comments
   // Add all your container schemas here
-})
+});
 ```
 
 ## Database Operations

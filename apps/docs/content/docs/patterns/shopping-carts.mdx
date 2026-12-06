@@ -61,17 +61,21 @@ async function addToCart(userId: string, item: CartItem) {
 ## Cart Retrieval
 
 ```typescript
-// Get user's cart (fast point read)
-const cart = await db.carts.findUnique({
-  where: {
-    id: userId,
-    userId
-  }
-});
+async function getCart(userId: string) {
+  // Get user's cart (fast point read)
+  const cart = await db.carts.findUnique({
+    where: {
+      id: userId,
+      userId
+    }
+  });
 
-if (!cart) {
-  // Cart expired or doesn't exist
-  return { items: [], total: 0 };
+  if (!cart) {
+    // Cart expired or doesn't exist
+    return { items: [], total: 0 };
+  }
+
+  return cart;
 }
 ```
 
