@@ -255,7 +255,8 @@ describe("query builder invariants", () => {
 		await fc.assert(
 			fc.asyncProperty(fc.string({ unit: "grapheme" }), async (fieldName) => {
 				installFakeCosmos((request) => {
-					const aliases = [...request.body.query.matchAll(/ as (\S+?)(?:,| FROM)/g)].map(
+					const queryWithoutStrings = request.body.query.replace(/"(?:[^"\\]|\\.)*"/g, '""');
+					const aliases = [...queryWithoutStrings.matchAll(/ as (\S+?)(?:,| FROM)/g)].map(
 						(match) => match[1],
 					);
 					const row = Object.fromEntries(aliases.map((alias, index) => [alias, index]));
