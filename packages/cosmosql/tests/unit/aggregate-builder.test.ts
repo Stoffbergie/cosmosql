@@ -30,7 +30,8 @@ describe("AggregateQueryBuilder", () => {
 			_count: true,
 		});
 
-		expect(result.sql).toContain("SELECT COUNT(1) as _count FROM c");
+		expect(result.sql).toContain("SELECT COUNT(1) as a0 FROM c");
+		expect(result.resultKeys).toEqual({ a0: "_count" });
 		expect(result.parameters).toHaveLength(0);
 	});
 
@@ -42,9 +43,10 @@ describe("AggregateQueryBuilder", () => {
 			_avg: { amount: true },
 		});
 
-		expect(result.sql).toContain("COUNT(1) as _count");
-		expect(result.sql).toContain('SUM(c["amount"]) as _sum_amount');
-		expect(result.sql).toContain('AVG(c["amount"]) as _avg_amount');
+		expect(result.sql).toContain("COUNT(1) as a0");
+		expect(result.sql).toContain('SUM(c["amount"]) as a1');
+		expect(result.sql).toContain('AVG(c["amount"]) as a2');
+		expect(result.resultKeys).toEqual({ a0: "_count", a1: "_sum_amount", a2: "_avg_amount" });
 		expect(result.parameters).toHaveLength(0);
 	});
 
@@ -54,8 +56,9 @@ describe("AggregateQueryBuilder", () => {
 			_count: { select: { field1: true, field2: true } },
 		});
 
-		expect(result.sql).toContain('COUNT(c["field1"]) as _count_field1');
-		expect(result.sql).toContain('COUNT(c["field2"]) as _count_field2');
+		expect(result.sql).toContain('COUNT(c["field1"]) as a0');
+		expect(result.sql).toContain('COUNT(c["field2"]) as a1');
+		expect(result.resultKeys).toEqual({ a0: "_count_field1", a1: "_count_field2" });
 	});
 
 	test("builds aggregate query with WHERE clause", () => {
@@ -86,9 +89,10 @@ describe("AggregateQueryBuilder", () => {
 		});
 
 		expect(result.sql).toContain("SELECT");
-		expect(result.sql).toContain('c["category"] as category');
-		expect(result.sql).toContain("COUNT(1) as _count");
+		expect(result.sql).toContain('c["category"] as a0');
+		expect(result.sql).toContain("COUNT(1) as a1");
 		expect(result.sql).toContain('GROUP BY c["category"]');
+		expect(result.resultKeys).toEqual({ a0: "category", a1: "_count" });
 	});
 
 	test("builds group by query with multiple fields", () => {
@@ -98,8 +102,8 @@ describe("AggregateQueryBuilder", () => {
 			_count: true,
 		});
 
-		expect(result.sql).toContain('c["region"] as region');
-		expect(result.sql).toContain('c["category"] as category');
+		expect(result.sql).toContain('c["region"] as a0');
+		expect(result.sql).toContain('c["category"] as a1');
 		expect(result.sql).toContain('GROUP BY c["region"], c["category"]');
 	});
 
@@ -112,9 +116,9 @@ describe("AggregateQueryBuilder", () => {
 			_avg: { total: true },
 		});
 
-		expect(result.sql).toContain("COUNT(1) as _count");
-		expect(result.sql).toContain('SUM(c["total"]) as _sum_total');
-		expect(result.sql).toContain('AVG(c["total"]) as _avg_total');
+		expect(result.sql).toContain("COUNT(1) as a1");
+		expect(result.sql).toContain('SUM(c["total"]) as a2');
+		expect(result.sql).toContain('AVG(c["total"]) as a3');
 	});
 
 	test("leaves aggregate group ordering to the client", () => {

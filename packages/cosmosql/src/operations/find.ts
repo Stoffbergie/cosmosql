@@ -1,5 +1,5 @@
 import type { CosmosClient } from "../client/cosmos-client";
-import { AggregateQueryBuilder } from "../query/aggregate-builder";
+import { AggregateQueryBuilder, renameResultKeys } from "../query/aggregate-builder";
 import { AggregateResultParser } from "../query/aggregate-parser";
 import { QueryBuilder } from "../query/query-builder";
 import type { ContainerSchema } from "../schema/container";
@@ -265,7 +265,11 @@ export class FindOperations<
 		const { query, parameters } = builder.build();
 
 		// Execute aggregate query
-		const { sql: aggSql, parameters: aggParams } = this.aggregateBuilder.buildAggregate({
+		const {
+			sql: aggSql,
+			parameters: aggParams,
+			resultKeys,
+		} = this.aggregateBuilder.buildAggregate({
 			where,
 			...aggregate,
 		});
@@ -289,7 +293,10 @@ export class FindOperations<
 		]);
 
 		const data = dataResult.Documents || [];
-		const rawAggResult = (Array.isArray(aggResult) ? aggResult : aggResult.Documents)?.[0] ?? {};
+		const rawAggResult = renameResultKeys(
+			(Array.isArray(aggResult) ? aggResult : aggResult.Documents)?.[0] ?? {},
+			resultKeys,
+		);
 		const aggregations = this.resultParser.parseAggregateResult(rawAggResult, aggregate);
 
 		// Combine into result

@@ -1,5 +1,5 @@
 import type { CosmosClient } from "../client/cosmos-client";
-import { AggregateQueryBuilder } from "../query/aggregate-builder";
+import { AggregateQueryBuilder, renameResultKeys } from "../query/aggregate-builder";
 import { AggregateResultParser } from "../query/aggregate-parser";
 import type { ContainerSchema } from "../schema/container";
 import type {
@@ -95,7 +95,7 @@ export class AggregateOps<
 		}
 
 		// Build query
-		const { sql, parameters } = this.queryBuilder.buildAggregate(options);
+		const { sql, parameters, resultKeys } = this.queryBuilder.buildAggregate(options);
 
 		// Execute query
 		const rawResults = await this.executeQuery({
@@ -106,7 +106,7 @@ export class AggregateOps<
 		});
 
 		// Parse result (aggregate returns single row)
-		const rawResult = rawResults[0] ?? {};
+		const rawResult = renameResultKeys(rawResults[0] ?? {}, resultKeys);
 		return this.resultParser.parseAggregateResult(rawResult, options) as any;
 	}
 
@@ -135,15 +135,16 @@ export class AggregateOps<
 		this.validatePartitionKey(options);
 
 		// Build query
-		const { sql, parameters } = this.queryBuilder.buildGroupBy(options);
+		const { sql, parameters, resultKeys } = this.queryBuilder.buildGroupBy(options);
 
 		// Execute query
-		const rawResults = await this.executeQuery({
+		const queryResults = await this.executeQuery({
 			sql,
 			parameters,
 			partitionKey: options.partitionKey,
 			enableCrossPartitionQuery: options.enableCrossPartitionQuery,
 		});
+		const rawResults = queryResults.map((row) => renameResultKeys(row, resultKeys));
 
 		if (options.orderBy) {
 			const ordering = Object.entries(options.orderBy);
