@@ -1,4 +1,5 @@
 import type { OrderByInput, WhereInput } from "../types";
+import { propertyReference } from "./property-reference";
 
 export class QueryBuilder<T> {
 	private selectFields: string[] = [];
@@ -21,8 +22,7 @@ export class QueryBuilder<T> {
 
 	private buildWhereClause(obj: any, prefix: string): void {
 		for (const [key, value] of Object.entries(obj)) {
-			// Use bracket notation to avoid reserved word issues
-			const fieldPath = `${prefix}["${key}"]`;
+			const fieldPath = propertyReference(prefix, key);
 
 			if (value === null || value === undefined) {
 				continue;
@@ -100,7 +100,7 @@ export class QueryBuilder<T> {
 		}
 
 		if (this.selectFields.length > 0) {
-			query += this.selectFields.map((f) => `c["${f}"]`).join(", ");
+			query += this.selectFields.map((f) => propertyReference("c", f)).join(", ");
 		} else {
 			query += "*";
 		}
@@ -112,7 +112,7 @@ export class QueryBuilder<T> {
 		}
 
 		if (this.orderByFields.length > 0) {
-			query += ` ORDER BY ${this.orderByFields.map((f) => `c["${f.field}"] ${f.direction}`).join(", ")}`;
+			query += ` ORDER BY ${this.orderByFields.map((f) => `${propertyReference("c", f.field)} ${f.direction}`).join(", ")}`;
 		}
 
 		// Use OFFSET/LIMIT together when both are present
