@@ -65,9 +65,6 @@ npm install cosmosql
 
 ```typescript
 import { createClient, container, field } from 'cosmosql';
-import dotenv from 'dotenv';
-
-dotenv.config();
 
 // Step 1: Define your schema
 const users = container('users', {
@@ -112,6 +109,8 @@ console.log('Found user:', user?.name);
 
 ## API Overview
 
+The examples below use the `db` client and `users` container from the Quick Start.
+
 ### Schema Definition
 
 ```typescript
@@ -144,11 +143,11 @@ const users = container('users', {
 ```typescript
 // Create
 const user = await db.users.create({
-  data: { id: 'user_123', email: 'john@example.com', name: 'John' }
+  data: { id: 'user_123', email: 'john@example.com', name: 'John', age: 30, createdAt: new Date() }
 });
 
 // Read (point read - 1 RU)
-const user = await db.users.findUnique({
+const found = await db.users.findUnique({
   where: { id: 'user_123', email: 'john@example.com' }
 });
 
@@ -193,6 +192,13 @@ const stats = await db.users.aggregate({
 });
 
 // Group by operations
+const sales = container('sales', {
+  id: field.string(),
+  storeId: field.string(),
+  category: field.string(),
+  amount: field.number()
+}).partitionKey('storeId');
+
 const categoryStats = await db.sales.groupBy({
   by: 'category',
   partitionKey: 'store-123',
@@ -246,8 +252,9 @@ const users = container('users', {
 }).partitionKey('email');
 
 // Login = point read (1 RU)
+const email = 'ada@example.com';
 const user = await db.users.findUnique({
-  where: { id: email, email: email }
+  where: { id: email, email }
 });
 ```
 
@@ -256,10 +263,11 @@ const user = await db.users.findUnique({
 const tenantData = container('data', {
   id: field.string(),
   tenantId: field.string(),
-  data: field.object({...})
+  status: field.string()
 }).partitionKey('tenantId');
 
 // Data automatically isolated per tenant
+const tenantId = 'tenant_42';
 const tenantItems = await db.data.findMany({
   partitionKey: tenantId, // Only this tenant's data
   where: { status: 'active' }
@@ -301,6 +309,7 @@ const events = container('events', {
 }).partitionKey('userId');
 
 // Time-series analysis with aggregations
+const userId = 'user_123';
 const userStats = await db.events.aggregate({
   partitionKey: userId,
   where: { timestamp: { gte: new Date('2024-01-01') } },
@@ -315,7 +324,7 @@ const userStats = await db.events.aggregate({
 ### Before (Azure SDK)
 ```typescript
 const { CosmosClient } = require('@azure/cosmos');
-const client = new CosmosClient(connectionString);
+const client = new CosmosClient(process.env.COSMOS_CONNECTION_STRING);
 const database = client.database('myapp');
 const container = database.container('users');
 
@@ -332,7 +341,7 @@ const user = resources[0]; // Any type
 ### After (CosmosQL)
 ```typescript
 const db = await createClient({
-  connectionString,
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
   database: 'myapp'
 }).withContainers({ users });
 
@@ -368,7 +377,7 @@ const db = await createClient({
     initialDelay: 100,
     maxDelay: 5000
   }
-}).withContainers({ users, posts, comments });
+}).withContainers({ users });
 ```
 
 ### Container Modes
@@ -391,9 +400,6 @@ try {
     if (error.statusCode === 429) {
       // Rate limited
       console.log('Retry after:', error.retryAfter);
-    } else if (error.code === 'PARTITION_KEY_REQUIRED') {
-      // Missing partition key
-      console.error('Must provide partition key');
     }
   }
   throw error;
@@ -417,7 +423,7 @@ const user = await db.users.findUnique({
 });
 
 // ❌ Bad - Cross-partition (expensive)
-const user = await db.users.findUnique({
+const matches = await db.users.findMany({
   where: { id: 'user_123' },
   enableCrossPartitionQuery: true
 });
@@ -444,15 +450,15 @@ const stats = await db.users.aggregate({ partitionKey: 'john@example.com', _coun
 ### 4. Use Appropriate Modes
 ```typescript
 // Development
-const db = await createClient({
-  connectionString,
+const devClient = createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
   database: 'myapp',
   mode: 'auto-create' // Creates containers automatically
 });
 
 // Production
-const db = await createClient({
-  connectionString,
+const prodClient = createClient({
+  connectionString: process.env.COSMOS_CONNECTION_STRING!,
   database: 'myapp',
   mode: 'verify' // Fail fast if misconfigured
 });
